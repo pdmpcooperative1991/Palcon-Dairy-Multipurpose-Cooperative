@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal — Cooperative CMS & Operations</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f7f2',
+              100: '#e4f0e7',
+              200: '#c8e2d1',
+              300: '#a3ceb2',
+              400: '#6fae88',
+              500: '#f59e0b',
+              600: '#098541',
+              700: '#0BA652',
+              800: '#098541',
+              900: '#0b3d2c',
+              dark: '#08281d',
+            },
+            mint: {
+              50: '#f6faf7',
+              100: '#e8f3ec',
+              200: '#d5e9dc',
+              300: '#b8dbc4',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --coop-primary: #0BA652;
+      --coop-primary-hover: #098c45;
+      --coop-deep: #0b3d2c;
+      --surface-canvas: #f8faf9;
+      --surface-card: #ffffff;
+      --border-subtle: #e5ece8;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--surface-canvas);
+      color: #132a22;
+      letter-spacing: -0.01em;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    .cta-emboss-primary {
+      background: linear-gradient(180deg, #10bd5f 0%, #0BA652 55%, #088a43 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.45);
+      border-left: 1px solid rgba(255, 255, 255, 0.25);
+      border-right: 1px solid rgba(5, 65, 32, 0.35);
+      border-bottom: 1px solid #054d26;
+      box-shadow:
+        0 4px 0 #066331,
+        0 7px 14px rgba(8, 40, 29, 0.22),
+        inset 0 1px 1px rgba(255, 255, 255, 0.55),
+        inset 0 -2px 4px rgba(5, 65, 32, 0.35);
+      text-shadow: 0 1px 1px rgba(4, 48, 24, 0.45);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .cta-emboss-primary:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+    .cta-emboss-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #066331, 0 2px 5px rgba(8, 40, 29, 0.2);
+    }
+
+    .cta-emboss-light {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f8f4 100%);
+      border: 1.5px solid #0BA652;
+      border-top-color: #29c770;
+      color: #0b3d2c;
+      box-shadow:
+        0 3px 0 #098541,
+        0 5px 10px rgba(8, 40, 29, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+    .cta-emboss-light:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #e4f3ea 100%);
+      color: #0BA652;
+      transform: translateY(-1px);
+    }
+    .cta-emboss-light:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #098541;
+    }
+
+    .admin-card {
+      background: #ffffff;
+      border: 1px solid #e5ece8;
+      box-shadow: 0 1px 3px rgba(11, 61, 44, 0.03), 0 6px 16px rgba(11, 61, 44, 0.02);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#0BA652] selection:text-white">
+
+  <!-- TOP ADMIN BAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleAdminSidebar()" class="lg:hidden p-2 rounded-xl border border-gray-200 text-brand-900 hover:bg-brand-50">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="w-10 h-10 rounded-xl bg-brand-100 border border-brand-200 flex items-center justify-center text-[#0BA652]">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-brand-900 text-sm sm:text-base tracking-tight">Cooperative Admin Portal</h1>
+            <span id="conn-status-pill" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Local / Offline Mode
+            </span>
+          </div>
+          <p class="text-[11px] text-gray-500 font-medium">CMS Content Engine, Store Inventory, Member &amp; Loan Operations</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="openConnectionModal()" class="cta-emboss-light text-xs font-bold px-3.5 py-2 rounded-full flex items-center gap-1.5 cursor-pointer">
+          <i data-lucide="database" class="w-3.5 h-3.5 text-[#0BA652]"></i>
+          <span>Backend / Supabase</span>
+        </button>
+        <button onclick="publishAllCmsChanges()" class="cta-emboss-primary text-white text-xs font-bold px-4 py-2 rounded-full flex items-center gap-1.5 cursor-pointer">
+          <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+          <span>Save &amp; Sync CMS</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- WORKSPACE SHELL -->
+  <div class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="admin-sidebar" class="lg:col-span-3 admin-card rounded-3xl p-4 space-y-1.5 lg:sticky lg:top-22">
+      <div class="px-3 py-2 text-[11px] font-extrabold uppercase tracking-widest text-gray-400">Overview &amp; Settings</div>
+      <button onclick="switchAdminSection('dashboard')" id="adm-nav-dashboard" class="adm-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-[#0BA652] text-white transition cursor-pointer">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard &amp; Live JSON
+      </button>
+      <button onclick="switchAdminSection('branding')" id="adm-nav-branding" class="adm-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-gray-700 hover:bg-brand-50 transition cursor-pointer">
+        <i data-lucide="palette" class="w-4 h-4 text-[#0BA652]"></i> Brand, Header &amp; Footer
+      </button>
+
+      <div class="px-3 pt-3 pb-1 text-[11px] font-extrabold uppercase tracking-widest text-gray-400">Website CMS Pages</div>
+      <button onclick="switchAdminSection('home')" id="adm-nav-home" class="adm-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-gray-700 hover:bg-brand-50 transition cursor-pointer">
+        <i data-lucide="home" class="w-4 h-4 text-[#0BA652]"></i> Home, Hero &amp; News Feed
+      </button>
+      <button onclick="switchAdminSection('about')" id="adm-nav-about" class="adm-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-gray-700 hover:bg-brand-50 transition cursor-pointer">
+        <i data-lucide="building-2" class="w-4 h-4 text-[#0BA652]"></i> About, Governance &amp; Awards
+      </button>
+      <button onclick="switchAdminSection('products')" id="adm-nav-products" class="adm-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-gray-700 hover:bg-brand-50 transition cursor-pointer">
+        <i data-lucide="sprout" class="w-4 h-4 text-[#0BA652]"></i> Products &amp; Gallery
+      </button>
+      <button onclick="switchAdminSection('youth')" id="adm-nav-youth" class="adm-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-gray-700 hover:bg-brand-50 transition cursor-pointer">
+        <i data-lucide="sparkles" class="w-4 h-4 text-[#0BA652]"></i> Youth Hub &amp; Trivia
+      </button>
+      <button onclick="switchAdminSection('contact')" id="adm-nav-contact" class="adm-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-gray-700 hover:bg-brand-50 transition cursor-pointer">
+        <i data-lucide="map-pin" class="w-4 h-4 text-[#0BA652]"></i> Contact &amp; Location Maps
+      </button>
+
+      <div class="px-3 pt-3 pb-1 text-[11px] font-extrabold uppercase tracking-widest text-gray-400">Operations &amp; Workflows</div>
+      <button onclick="switchAdminSection('store')" id="adm-nav-store" class="adm-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-gray-700 hover:bg-brand-50 transition cursor-pointer">
+        <i data-lucide="store" class="w-4 h-4 text-[#0BA652]"></i> Coop Store &amp; Orders
+      </button>
+      <button onclick="switchAdminSection('members')" id="adm-nav-members" class="adm-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-gray-700 hover:bg-brand-50 transition cursor-pointer">
+        <i data-lucide="users" class="w-4 h-4 text-[#0BA652]"></i> Members &amp; Applications
+      </button>
+      <button onclick="switchAdminSection('loans')" id="adm-nav-loans" class="adm-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-gray-700 hover:bg-brand-50 transition cursor-pointer">
+        <i data-lucide="landmark" class="w-4 h-4 text-[#0BA652]"></i> Loans &amp; Milk Logs
+      </button>
+      <button onclick="switchAdminSection('inquiries')" id="adm-nav-inquiries" class="adm-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-gray-700 hover:bg-brand-50 transition cursor-pointer">
+        <i data-lucide="inbox" class="w-4 h-4 text-[#0BA652]"></i> Contact Inquiries
+      </button>
+    </aside>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <main class="lg:col-span-9 space-y-6">
+
+      <!-- Global Feedback Banner -->
+      <div id="admin-global-alert" class="hidden p-4 rounded-2xl text-xs sm:text-sm font-semibold border"></div>
+
+      <!-- 1. DASHBOARD & LIVE JSON EXPORT/IMPORT -->
+      <section id="sec-dashboard" class="adm-section space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="admin-card rounded-3xl p-5">
+            <span class="text-[11px] font-bold uppercase text-gray-400">Published News</span>
+            <div id="kpi-news-count" class="text-2xl font-extrabold text-brand-900 mt-1">0</div>
+            <span class="text-xs text-[#0BA652] font-semibold">Home feed articles</span>
+          </div>
+          <div class="admin-card rounded-3xl p-5">
+            <span class="text-[11px] font-bold uppercase text-gray-400">Store Products</span>
+            <div id="kpi-store-count" class="text-2xl font-extrabold text-brand-900 mt-1">0</div>
+            <span class="text-xs text-[#0BA652] font-semibold">Active catalog items</span>
+          </div>
+          <div class="admin-card rounded-3xl p-5">
+            <span class="text-[11px] font-bold uppercase text-gray-400">Pending Applications</span>
+            <div id="kpi-apps-count" class="text-2xl font-extrabold text-brand-900 mt-1">0</div>
+            <span class="text-xs text-amber-600 font-semibold">Membership &amp; loan queue</span>
+          </div>
+          <div class="admin-card rounded-3xl p-5">
+            <span class="text-[11px] font-bold uppercase text-gray-400">Inquiries &amp; Orders</span>
+            <div id="kpi-ops-count" class="text-2xl font-extrabold text-brand-900 mt-1">0</div>
+            <span class="text-xs text-brand-700 font-semibold">Messages &amp; cart orders</span>
+          </div>
+        </div>
+
+        <div class="admin-card rounded-3xl p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-brand-900">CMS Payload &amp; `window.hydrateWebsiteContent` Bridge</h2>
+              <p class="text-xs text-gray-500 mt-0.5">All slots map directly to `data-cms`, `articles`, `awardsGallery`, `triviaQuestions`, and `storeProducts` in `index.html`.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportCmsJson()" class="cta-emboss-light text-xs font-bold px-3.5 py-2 rounded-full flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-[#0BA652]"></i> Export JSON
+              </button>
+              <button onclick="importCmsJson()" class="cta-emboss-light text-xs font-bold px-3.5 py-2 rounded-full flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-[#0BA652]"></i> Load JSON Below
+              </button>
+              <button onclick="resetDemoData()" class="px-3.5 py-2 rounded-full text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 transition cursor-pointer">
+                Reset Defaults
+              </button>
+            </div>
+          </div>
+
+          <textarea id="cms-json-editor" rows="10" class="w-full rounded-2xl border border-gray-200 bg-gray-950 text-emerald-300 font-mono text-xs p-4 focus:outline-none focus:border-[#0BA652] custom-scrollbar"></textarea>
+        </div>
+      </section>
+
+      <!-- 2. BRANDING, HEADER & FOOTER -->
+      <section id="sec-branding" class="adm-section hidden space-y-6">
+        <div class="admin-card rounded-3xl p-6 space-y-5">
+          <h2 class="text-xl font-extrabold text-brand-900 border-b border-gray-100 pb-3">Header &amp; Footer Branding</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Page Title (`site_title`)</label>
+              <input type="text" data-cms-field="site_title" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Brand Title (`site_brand_title`)</label>
+              <input type="text" data-cms-field="site_brand_title" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Nav Subtitle (`site_subtitle`)</label>
+              <input type="text" data-cms-field="site_subtitle" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Header Logo HTML (`site_logo`)</label>
+              <input type="text" data-cms-field="site_logo" placeholder='<img src="..." class="w-full h-full object-cover">' class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-mono">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Footer Brand Title (`footer_brand_title`)</label>
+              <input type="text" data-cms-field="footer_brand_title" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Footer Logo HTML (`footer_logo`)</label>
+              <input type="text" data-cms-field="footer_logo" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-mono">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Footer Description (`footer_description`)</label>
+              <textarea rows="2" data-cms-field="footer_description" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Governance Links HTML (`footer_governance_links`)</label>
+              <textarea rows="3" data-cms-field="footer_governance_links" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-mono"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Headquarters Details HTML (`footer_contact_details`)</label>
+              <textarea rows="3" data-cms-field="footer_contact_details" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-mono"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Copyright (`footer_copyright`)</label>
+              <input type="text" data-cms-field="footer_copyright" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Footer Tagline (`footer_tagline`)</label>
+              <input type="text" data-cms-field="footer_tagline" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button onclick="publishAllCmsChanges()" class="cta-emboss-primary text-white text-xs font-bold px-5 py-2.5 rounded-full cursor-pointer">Save Branding</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. HOME, HERO SLIDES, IMPACT & NEWS FEED -->
+      <section id="sec-home" class="adm-section hidden space-y-6">
+        <div class="admin-card rounded-3xl p-6 space-y-5">
+          <h2 class="text-xl font-extrabold text-brand-900 border-b border-gray-100 pb-3">Hero Banner, Metrics &amp; Impact</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Hero Badge (`hero_badge`)</label>
+              <input type="text" data-cms-field="hero_badge" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Hero Title (`hero_title`)</label>
+              <input type="text" data-cms-field="hero_title" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Hero Description (`hero_description`)</label>
+              <textarea rows="2" data-cms-field="hero_description" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Metric 1 Value (`hero_metric_1_value`)</label>
+              <input type="text" data-cms-field="hero_metric_1_value" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Metric 1 Label (`hero_metric_1_label`)</label>
+              <input type="text" data-cms-field="hero_metric_1_label" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Metric 2 Value (`hero_metric_2_value`)</label>
+              <input type="text" data-cms-field="hero_metric_2_value" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Metric 2 Label (`hero_metric_2_label`)</label>
+              <input type="text" data-cms-field="hero_metric_2_label" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Impact Badge (`impact_badge`)</label>
+              <input type="text" data-cms-field="impact_badge" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Impact Title (`impact_title`)</label>
+              <input type="text" data-cms-field="impact_title" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Impact Description (`impact_description`)</label>
+              <input type="text" data-cms-field="impact_description" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">CTA Banner Title (`home_cta_title`)</label>
+              <input type="text" data-cms-field="home_cta_title" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">CTA Banner Description (`home_cta_description`)</label>
+              <input type="text" data-cms-field="home_cta_description" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+          </div>
+
+          <!-- Hero Slides Builder -->
+          <div class="pt-4 border-t border-gray-100 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-brand-900">Hero Carousel Slides (`hero_slides`)</h3>
+              <button onclick="addHeroSlideItem()" class="cta-emboss-light text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1 cursor-pointer">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Slide
+              </button>
+            </div>
+            <div id="admin-hero-slides-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- News & Announcements Manager -->
+        <div class="admin-card rounded-3xl p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+            <h2 class="text-xl font-extrabold text-brand-900">News &amp; Announcements Feed</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">News Badge (`news_badge`)</label>
+              <input type="text" data-cms-field="news_badge" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">News Section Title (`news_title`)</label>
+              <input type="text" data-cms-field="news_title" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">News Subtitle (`news_subtitle`)</label>
+              <input type="text" data-cms-field="news_subtitle" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+          </div>
+
+          <!-- Add / Edit Article Form -->
+          <form onsubmit="saveNewsArticle(event)" class="bg-brand-50/70 p-4 rounded-2xl border border-brand-100 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-brand-900">Publish New Bulletin / Article</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input type="text" id="news-art-title" required placeholder="Article headline" class="px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+              <select id="news-art-cat" class="px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+                <option value="announcement">Announcement</option>
+                <option value="event">Event</option>
+                <option value="advisory">Advisory</option>
+              </select>
+              <input type="text" id="news-art-author" placeholder="Author / Office" class="px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+              <input type="text" id="news-art-date" placeholder="e.g. Dec 6, 2026" class="px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+              <input type="text" id="news-art-readtime" placeholder="e.g. 3 min read" class="px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+              <input type="url" id="news-art-img" placeholder="Cover Image URL (optional)" class="px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+            </div>
+            <input type="text" id="news-art-summary" required placeholder="Short card summary" class="w-full px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+            <textarea id="news-art-body" rows="3" required placeholder="Full article body (HTML or plain paragraphs)" class="w-full px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs"></textarea>
+            <button type="submit" class="cta-emboss-primary text-white text-xs font-bold px-4 py-2 rounded-full cursor-pointer">Add to News Feed</button>
+          </form>
+
+          <div id="admin-news-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- 4. ABOUT US, GOVERNANCE, AWARDS & MEDIA -->
+      <section id="sec-about" class="adm-section hidden space-y-6">
+        <div class="admin-card rounded-3xl p-6 space-y-5">
+          <h2 class="text-xl font-extrabold text-brand-900 border-b border-gray-100 pb-3">About Us, Mission, Vision &amp; History</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">About Badge (`about_badge`)</label>
+              <input type="text" data-cms-field="about_badge" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">About Title (`about_title`)</label>
+              <input type="text" data-cms-field="about_title" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">About Subtitle (`about_subtitle`)</label>
+              <input type="text" data-cms-field="about_subtitle" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Mission Title (`about_mission_title`)</label>
+              <input type="text" data-cms-field="about_mission_title" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Vision Title (`about_vision_title`)</label>
+              <input type="text" data-cms-field="about_vision_title" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Mission Description (`about_mission_desc`)</label>
+              <textarea rows="3" data-cms-field="about_mission_desc" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Vision Description (`about_vision_desc`)</label>
+              <textarea rows="3" data-cms-field="about_vision_desc" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">History Title (`about_history_title`)</label>
+              <input type="text" data-cms-field="about_history_title" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">History Media HTML (`about_history_image`)</label>
+              <input type="text" data-cms-field="about_history_image" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-mono">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">History Body HTML (`about_history_body`)</label>
+              <textarea rows="3" data-cms-field="about_history_body" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-mono"></textarea>
+            </div>
+          </div>
+
+          <!-- Awards Gallery Manager -->
+          <div class="pt-4 border-t border-gray-100 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-brand-900">Awards &amp; Recognitions Lightbox Items (`awardsGallery`)</h3>
+              <button onclick="addAwardItem()" class="cta-emboss-light text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1 cursor-pointer">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Award
+              </button>
+            </div>
+            <div id="admin-awards-list" class="space-y-2.5"></div>
+          </div>
+
+          <div class="flex justify-end">
+            <button onclick="publishAllCmsChanges()" class="cta-emboss-primary text-white text-xs font-bold px-5 py-2.5 rounded-full cursor-pointer">Save About &amp; Awards</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PRODUCTS, SERVICES & GALLERY -->
+      <section id="sec-products" class="adm-section hidden space-y-6">
+        <div class="admin-card rounded-3xl p-6 space-y-5">
+          <h2 class="text-xl font-extrabold text-brand-900 border-b border-gray-100 pb-3">Products, Technical Services &amp; Gallery</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Products Badge (`products_badge`)</label>
+              <input type="text" data-cms-field="products_badge" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Products Title (`products_title`)</label>
+              <input type="text" data-cms-field="products_title" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Products Cards HTML (`products_services_list`)</label>
+              <textarea rows="4" data-cms-field="products_services_list" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-mono"></textarea>
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Technical Services Grid HTML (`tech_services_list`)</label>
+              <textarea rows="3" data-cms-field="tech_services_list" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-mono"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Gallery Badge (`gallery_badge`)</label>
+              <input type="text" data-cms-field="gallery_badge" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Gallery Title (`gallery_title`)</label>
+              <input type="text" data-cms-field="gallery_title" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Gallery Items HTML (`gallery_items`)</label>
+              <textarea rows="4" data-cms-field="gallery_items" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-mono"></textarea>
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button onclick="publishAllCmsChanges()" class="cta-emboss-primary text-white text-xs font-bold px-5 py-2.5 rounded-full cursor-pointer">Save Products &amp; Gallery</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. YOUTH HUB & TRIVIA BUILDER -->
+      <section id="sec-youth" class="adm-section hidden space-y-6">
+        <div class="admin-card rounded-3xl p-6 space-y-5">
+          <h2 class="text-xl font-extrabold text-brand-900 border-b border-gray-100 pb-3">Youth Hub Banner &amp; Trivia Quiz</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Youth Badge (`youth_badge`)</label>
+              <input type="text" data-cms-field="youth_badge" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Youth Title (`youth_title`)</label>
+              <input type="text" data-cms-field="youth_title" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Youth Description (`youth_description`)</label>
+              <textarea rows="2" data-cms-field="youth_description" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Youth Stat Value (`youth_stat_value`)</label>
+              <input type="text" data-cms-field="youth_stat_value" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Youth Stat Label (`youth_stat_label`)</label>
+              <input type="text" data-cms-field="youth_stat_label" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Quiz Title (`youth_quiz_title`)</label>
+              <input type="text" data-cms-field="youth_quiz_title" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Quiz Subtitle (`youth_quiz_subtitle`)</label>
+              <input type="text" data-cms-field="youth_quiz_subtitle" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-gray-100 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-brand-900">Trivia Questions (`triviaQuestions`)</h3>
+              <button onclick="addTriviaQuestionItem()" class="cta-emboss-light text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1 cursor-pointer">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Question
+              </button>
+            </div>
+            <div id="admin-trivia-list" class="space-y-3"></div>
+          </div>
+
+          <div class="flex justify-end">
+            <button onclick="publishAllCmsChanges()" class="cta-emboss-primary text-white text-xs font-bold px-5 py-2.5 rounded-full cursor-pointer">Save Youth Hub</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. CONTACT & LOCATION MAPS -->
+      <section id="sec-contact" class="adm-section hidden space-y-6">
+        <div class="admin-card rounded-3xl p-6 space-y-5">
+          <h2 class="text-xl font-extrabold text-brand-900 border-b border-gray-100 pb-3">Contact Channels &amp; Map Embeds</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Contact Title (`contact_title`)</label>
+              <input type="text" data-cms-field="contact_title" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Contact Subtitle (`contact_subtitle`)</label>
+              <input type="text" data-cms-field="contact_subtitle" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Contact Cards HTML (`contact_channels`)</label>
+              <textarea rows="3" data-cms-field="contact_channels" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-mono"></textarea>
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Map Embed iframe HTML (`about_map_embed` &amp; `contact_map_embed`)</label>
+              <textarea rows="3" id="shared-map-embed" oninput="syncMapEmbeds(this.value)" placeholder='<iframe src="..." class="w-full h-full border-0"></iframe>' class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-mono"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">About Location Details HTML (`about_location_details`)</label>
+              <textarea rows="3" data-cms-field="about_location_details" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-mono"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Contact Location Summary HTML (`contact_location_summary`)</label>
+              <textarea rows="3" data-cms-field="contact_location_summary" class="cms-input w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-mono"></textarea>
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button onclick="publishAllCmsChanges()" class="cta-emboss-primary text-white text-xs font-bold px-5 py-2.5 rounded-full cursor-pointer">Save Contact &amp; Maps</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. COOP STORE & ORDERS -->
+      <section id="sec-store" class="adm-section hidden space-y-6">
+        <div class="admin-card rounded-3xl p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-brand-900">Coop Store Inventory (`store_products`)</h2>
+              <p class="text-xs text-gray-500">Add, restock, toggle active status, or delete products shown in `#coop-store-grid`.</p>
+            </div>
+            <button onclick="syncStoreProducts()" class="cta-emboss-light text-xs font-bold px-3.5 py-2 rounded-full cursor-pointer">
+              Refresh from Supabase
+            </button>
+          </div>
+
+          <form onsubmit="addStoreProduct(event)" class="bg-brand-50/70 p-4 rounded-2xl border border-brand-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <input type="text" id="prod-name" required placeholder="Product name" class="px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+            <select id="prod-cat" class="px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+              <option value="FARM FEED">FARM FEED</option>
+              <option value="FARM EQUIPMENT">FARM EQUIPMENT</option>
+              <option value="VET SUPPLIES">VET SUPPLIES</option>
+              <option value="FARM INPUTS">FARM INPUTS</option>
+              <option value="POWER EQUIPMENT">POWER EQUIPMENT</option>
+              <option value="BASIC GOODS">BASIC GOODS</option>
+              <option value="FARM APPAREL">FARM APPAREL</option>
+            </select>
+            <input type="number" id="prod-price" step="0.01" min="0" required placeholder="Price (₱)" class="px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+            <input type="number" id="prod-stock" min="0" required placeholder="Stock qty" class="px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+            <button type="submit" class="cta-emboss-primary text-white text-xs font-bold px-4 py-2 rounded-full cursor-pointer">Add Product</button>
+            <input type="url" id="prod-img" placeholder="Image URL (optional)" class="sm:col-span-2 px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+            <input type="text" id="prod-desc" placeholder="Short description" class="sm:col-span-3 px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+          </form>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-gray-100 text-gray-400 uppercase font-bold">
+                  <th class="py-2.5 px-3">Product</th>
+                  <th class="py-2.5 px-3">Category</th>
+                  <th class="py-2.5 px-3">Price</th>
+                  <th class="py-2.5 px-3">Stock</th>
+                  <th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 px-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-store-rows" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="admin-card rounded-3xl p-6 space-y-4">
+          <h3 class="text-lg font-extrabold text-brand-900">Store Orders (`store_orders`)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-gray-100 text-gray-400 uppercase font-bold">
+                  <th class="py-2.5 px-3">Reference</th>
+                  <th class="py-2.5 px-3">Member / Contact</th>
+                  <th class="py-2.5 px-3">Total</th>
+                  <th class="py-2.5 px-3">Payment</th>
+                  <th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 px-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-orders-rows" class="divide-y divide-gray-100">
+                <tr><td colspan="6" class="py-5 text-center text-gray-400">No store orders loaded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. MEMBERS & APPLICATIONS -->
+      <section id="sec-members" class="adm-section hidden space-y-6">
+        <div class="admin-card rounded-3xl p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-brand-900">Membership Applications (`membership_applications`)</h2>
+              <p class="text-xs text-gray-500">Review incoming applications and approve or reject applicants.</p>
+            </div>
+            <button onclick="loadOperationsData()" class="cta-emboss-light text-xs font-bold px-3.5 py-2 rounded-full cursor-pointer">Refresh Queue</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-gray-100 text-gray-400 uppercase font-bold">
+                  <th class="py-2.5 px-3">Applicant</th>
+                  <th class="py-2.5 px-3">Contact</th>
+                  <th class="py-2.5 px-3">Category</th>
+                  <th class="py-2.5 px-3">Cattle</th>
+                  <th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 px-3 text-right">Decision</th>
+                </tr>
+              </thead>
+              <tbody id="admin-members-rows" class="divide-y divide-gray-100">
+                <tr><td colspan="6" class="py-5 text-center text-gray-400">No membership applications recorded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. LOANS & MILK LOGS -->
+      <section id="sec-loans" class="adm-section hidden space-y-6">
+        <div class="admin-card rounded-3xl p-6 space-y-4">
+          <h2 class="text-xl font-extrabold text-brand-900 border-b border-gray-100 pb-3">Loan Applications &amp; Terms</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Loan Type Options HTML (`loan_types`)</label>
+              <textarea rows="3" data-cms-field="loan_types" class="cms-input w-full px-3.5 py-2 rounded-xl border border-gray-200 text-xs font-mono"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Loan Terms List HTML (`loan_terms_list`)</label>
+              <textarea rows="3" data-cms-field="loan_terms_list" class="cms-input w-full px-3.5 py-2 rounded-xl border border-gray-200 text-xs font-mono"></textarea>
+            </div>
+          </div>
+          <div class="overflow-x-auto pt-2">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-gray-100 text-gray-400 uppercase font-bold">
+                  <th class="py-2.5 px-3">Member</th>
+                  <th class="py-2.5 px-3">Loan Type</th>
+                  <th class="py-2.5 px-3">Amount</th>
+                  <th class="py-2.5 px-3">Term</th>
+                  <th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 px-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-loans-rows" class="divide-y divide-gray-100">
+                <tr><td colspan="6" class="py-5 text-center text-gray-400">No loan applications loaded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Daily Milk Delivery Entry -->
+        <div class="admin-card rounded-3xl p-6 space-y-4">
+          <h3 class="text-lg font-extrabold text-brand-900">Record Daily Milk Delivery</h3>
+          <form onsubmit="recordMilkDelivery(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3 bg-brand-50/70 p-4 rounded-2xl border border-brand-100">
+            <input type="text" id="milk-member-id" required placeholder="Member ID / Name" class="px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+            <input type="date" id="milk-date" required class="px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+            <input type="number" id="milk-liters" step="0.1" min="0.1" required placeholder="Liters (L)" class="px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+            <input type="number" id="milk-rate" step="0.01" min="0" required placeholder="Rate / L (₱)" class="px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+            <button type="submit" class="cta-emboss-primary text-white text-xs font-bold px-4 py-2 rounded-full cursor-pointer">Save Delivery</button>
+          </form>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-gray-100 text-gray-400 uppercase font-bold">
+                  <th class="py-2.5 px-3">Date</th>
+                  <th class="py-2.5 px-3">Member</th>
+                  <th class="py-2.5 px-3">Liters</th>
+                  <th class="py-2.5 px-3">Rate</th>
+                  <th class="py-2.5 px-3">Total</th>
+                </tr>
+              </thead>
+              <tbody id="admin-milk-rows" class="divide-y divide-gray-100">
+                <tr><td colspan="5" class="py-5 text-center text-gray-400">No milk deliveries logged yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. CONTACT INQUIRIES -->
+      <section id="sec-inquiries" class="adm-section hidden space-y-6">
+        <div class="admin-card rounded-3xl p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+            <h2 class="text-xl font-extrabold text-brand-900">Contact Inquiries (`contact_inquiries`)</h2>
+            <button onclick="loadOperationsData()" class="cta-emboss-light text-xs font-bold px-3.5 py-2 rounded-full cursor-pointer">Refresh Messages</button>
+          </div>
+          <div id="admin-inquiries-list" class="space-y-3">
+            <p class="text-xs text-gray-400 text-center py-6">No inquiries loaded yet.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- SUPABASE CONNECTION MODAL -->
+  <div id="connection-modal" onclick="if(event.target === this) closeConnectionModal()" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-brand-100">
+      <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+        <h3 class="text-lg font-extrabold text-brand-900">Connect Backend (Supabase)</h3>
+        <button onclick="closeConnectionModal()" class="text-gray-400 hover:text-gray-600 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-gray-500">Enter your new Supabase Project URL and Anon Key to persist CMS content, store products, orders, applications, loans, and inquiries.</p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Supabase Project URL</label>
+          <input type="url" id="sb-url-input" placeholder="https://your-project.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-brand-900 mb-1">Supabase Anon Key</label>
+          <input type="password" id="sb-key-input" placeholder="eyJhbGciOi..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs">
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConnectionModal()" class="cta-emboss-light px-4 py-2 rounded-full text-xs font-bold cursor-pointer">Cancel</button>
+        <button onclick="connectSupabaseBackend()" class="cta-emboss-primary text-white px-5 py-2 rounded-full text-xs font-bold cursor-pointer">Connect &amp; Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'coop_admin_cms_state_v1';
+    const CONN_KEY = 'coop_admin_sb_conn_v1';
+    let sbAdmin = null;
+
+    const DEFAULT_STATE = {
+      site_title: 'Cooperative Portal',
+      site_brand_title: 'Cooperative Portal',
+      site_subtitle: 'Member & Operations Hub',
+      site_logo: '<i data-lucide="sprout" class="w-5 h-5"></i>',
+      footer_brand_title: 'Cooperative Portal',
+      footer_logo: '<i data-lucide="sprout" class="w-6 h-6"></i>',
+      footer_description: 'Empowering member farmers, youth fellows, and community enterprises through transparent cooperative operations.',
+      footer_governance_links: '<li><button onclick="switchTab('about')" class="hover:underline">Board &amp; Committees</button></li><li><button onclick="switchTab('gallery')" class="hover:underline">Projects &amp; Gallery</button></li>',
+      footer_contact_details: '<p>Main Cooperative Office</p><p class="text-brand-300 mt-1">Mon–Sat, 8:00 AM – 5:00 PM</p>',
+      footer_copyright: '&copy; 2026 Cooperative Portal. All Rights Reserved.',
+      footer_tagline: 'Built for Cooperative Growth',
+      hero_badge: 'Cooperative Operations & Member Services',
+      hero_title: 'Growing Together Through Shared Enterprise',
+      hero_description: 'Manage cooperative updates, member services, daily farm logs, and store orders in one unified portal.',
+      hero_metric_1_value: '0 L',
+      hero_metric_1_label: 'Daily Volume',
+      hero_metric_2_value: '₱0.00',
+      hero_metric_2_label: 'Member Payouts',
+      impact_badge: 'Community Impact',
+      impact_title: 'Measuring Cooperative Progress',
+      impact_description: 'Key operational milestones shared with members and partners.',
+      home_cta_title: 'Ready to Join or Activate Your Account?',
+      home_cta_description: 'Apply for membership or set up online portal access in minutes.',
+      news_badge: 'Latest Bulletins',
+      news_title: 'News & Announcements',
+      news_subtitle: 'Official notices, schedules, and advisories from the cooperative.',
+      about_badge: 'About Our Cooperative',
+      about_title: 'Purpose, Heritage & Governance',
+      about_subtitle: 'Guided by cooperative principles of democratic member control and shared prosperity.',
+      about_mission_title: 'Our Mission',
+      about_mission_desc: 'Deliver reliable market access, fair pricing, financial support, and technical guidance to member households.',
+      about_vision_title: 'Our Vision',
+      about_vision_desc: 'A resilient, self-sustaining community cooperative leading agricultural and livelihood excellence.',
+      about_history_title: 'History and Development',
+      about_history_body: '<p>Founded by local producers committed to collective strength and fair value for daily harvests.</p>',
+      about_history_image: '<div class="w-full h-full flex items-center justify-center text-brand-700 font-bold text-xs">History Photo Slot</div>',
+      about_location_details: '<h4 class="font-extrabold text-brand-900 text-base">Cooperative Office</h4><p class="text-xs text-gray-600">Visit our main office for membership inquiries, store pickup, and member assistance.</p>',
+      contact_title: 'Get in Touch',
+      contact_subtitle: 'Reach out to our administrative team for questions, partnerships, or support.',
+      contact_channels: '<div class="bg-white p-4 rounded-2xl border border-brand-100 text-xs font-semibold text-brand-900">Office Hours: Monday to Saturday, 8:00 AM – 5:00 PM</div>',
+      about_map_embed: '',
+      contact_map_embed: '',
+      contact_location_summary: '<h4 class="font-extrabold text-brand-900 text-sm">Main Office Location</h4><p class="text-xs text-gray-600">Use the interactive map to plan your visit.</p>',
+      products_badge: 'Products & Services',
+      products_title: 'Agricultural & Member Solutions',
+      products_services_list: '<div class="bg-white p-6 rounded-3xl border border-brand-100"><h4 class="font-extrabold text-brand-900 text-base">Production &amp; Marketing</h4><p class="text-xs text-gray-600 mt-2">Quality assurance, collection logistics, and fair member payouts.</p></div>',
+      tech_services_list: '<div class="bg-brand-50 p-5 rounded-2xl border border-brand-100"><h5 class="font-bold text-brand-900 text-sm">Farm Advisory</h5><p class="text-xs text-gray-600 mt-1">Field visits and technical guidance.</p></div>',
+      gallery_badge: 'Gallery & Projects',
+      gallery_title: 'Community & Project Highlights',
+      gallery_items: '<div class="bg-white p-5 rounded-3xl border border-brand-100"><h4 class="font-bold text-brand-900 text-sm">Cooperative Facility</h4><p class="text-xs text-gray-500 mt-1">Operational milestones and member activities.</p></div>',
+      youth_badge: 'Youth Hub',
+      youth_title: 'Next-Generation Agri & Coop Leaders',
+      youth_description: 'Engaging young members in modern agribusiness, financial literacy, and cooperative leadership.',
+      youth_stat_value: '100%',
+      youth_stat_label: 'Youth Empowerment Focus',
+      youth_quiz_title: 'Cooperative & Agri Trivia Challenge',
+      youth_quiz_subtitle: 'Test your knowledge on cooperative values and farm operations.',
+      loan_types: '<option value="">Select loan type</option><option value="Production Loan">Production Loan</option><option value="Emergency Loan">Emergency Loan</option>',
+      loan_terms_list: '<li>Subject to member standing and board/management review.</li><li>Repayment terms and schedules follow cooperative lending policy.</li>',
+      heroSlides: [
+        { src: '', alt: 'Cooperative Slide 1' }
+      ],
+      articles: {
+        'welcome-bulletin': {
+          title: 'Welcome to the Cooperative Portal',
+          category: 'announcement',
+          badgeClass: 'bg-[#0BA652] text-white',
+          author: 'Cooperative Secretariat',
+          date: 'Dec 6, 2026',
+          readTime: '2 min read',
+          statusText: 'Published',
+          image: '',
+          summary: 'Stay updated with official notices, member advisories, and upcoming cooperative activities.',
+          contentHtml: '<p>Welcome to the official portal. Use this bulletin space to share announcements, schedules, and advisories with members and visitors.</p>'
+        }
+      },
+      awardsGallery: [
+        { title: 'Cooperative Recognition Plaque', issuer: 'Regional Cooperative Council', src: '' }
+      ],
+      triviaQuestions: [
+        {
+          question: 'Which principle defines democratic member participation in a cooperative?',
+          options: [
+            'One member, one vote',
+            'Votes based only on order size',
+            'Non-member board appointment'
+          ],
+          correctIndex: 0,
+          explanation: 'Correct! Cooperatives follow democratic member control—typically one member, one vote.'
+        }
+      ],
+      storeProducts: [
+        {
+          id: 'prod-1',
+          name: 'Dairy Cattle Concentrate Feed (25kg)',
+          category: 'FARM FEED',
+          member_price: 850,
+          stock_qty: 40,
+          is_active: true,
+          description: 'Balanced nutritional feed formulated for lactating dairy cattle.',
+          image_url: ''
+        }
+      ],
+      orders: [],
+      applications: [],
+      loans: [],
+      milkLogs: [],
+      inquiries: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          return deepMerge(structuredClone(DEFAULT_STATE), JSON.parse(raw));
+        }
+      } catch (e) {
+        console.warn('Failed to load stored state:', e);
+      }
+      return structuredClone(DEFAULT_STATE);
+    }
+
+    function deepMerge(target, source) {
+      for (const key of Object.keys(source || {})) {
+        if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
+          target[key] = deepMerge(target[key] || {}, source[key]);
+        } else if (source[key] !== undefined) {
+          target[key] = source[key];
+        }
+      }
+      return target;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      refreshJsonEditor();
+      updateKpis();
+    }
+
+    function showAlert(msg, type = 'success') {
+      const box = document.getElementById('admin-global-alert');
+      if (!box) return;
+      const styles = {
+        success: 'bg-emerald-50 text-emerald-900 border-emerald-200',
+        warning: 'bg-amber-50 text-amber-900 border-amber-200',
+        error: 'bg-red-50 text-red-900 border-red-200'
+      };
+      box.className = `p-4 rounded-2xl text-xs sm:text-sm font-semibold border ${styles[type] || styles.success}`;
+      box.innerText = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._alertTimer);
+      window._alertTimer = setTimeout(() => box.classList.add('hidden'), 4500);
+    }
+
+    function switchAdminSection(secId) {
+      document.querySelectorAll('.adm-section').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById('sec-' + secId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.adm-nav-btn').forEach(btn => {
+        btn.classList.remove('bg-[#0BA652]', 'text-white', 'font-bold');
+        btn.classList.add('text-gray-700', 'font-semibold');
+      });
+      const active = document.getElementById('adm-nav-' + secId);
+      if (active) {
+        active.classList.remove('text-gray-700', 'font-semibold');
+        active.classList.add('bg-[#0BA652]', 'text-white', 'font-bold');
+      }
+      if (window.innerWidth < 1024) {
+        document.getElementById('admin-sidebar')?.classList.add('hidden');
+      }
+    }
+
+    function toggleAdminSidebar() {
+      document.getElementById('admin-sidebar')?.classList.toggle('hidden');
+    }
+
+    function populateFormInputsFromState() {
+      document.querySelectorAll('[data-cms-field]').forEach(el => {
+        const key = el.getAttribute('data-cms-field');
+        if (state[key] !== undefined) {
+          el.value = state[key];
+        }
+      });
+      const mapInput = document.getElementById('shared-map-embed');
+      if (mapInput) mapInput.value = state.about_map_embed || state.contact_map_embed || '';
+      renderHeroSlidesEditor();
+      renderNewsEditorList();
+      renderAwardsEditorList();
+      renderTriviaEditorList();
+      renderStoreEditorTable();
+      renderOrdersTable();
+      renderMembersTable();
+      renderLoansTable();
+      renderMilkTable();
+      renderInquiriesList();
+      refreshJsonEditor();
+      updateKpis();
+    }
+
+    function collectInputsIntoState() {
+      document.querySelectorAll('[data-cms-field]').forEach(el => {
+        const key = el.getAttribute('data-cms-field');
+        state[key] = el.value;
+      });
+      state.hero_slides = (state.heroSlides || []).map((s, i) =>
+        `<img src="${escapeAttr(s.src)}" alt="${escapeAttr(s.alt || 'Slide ' + (i + 1))}" class="hero-slide ${i === 0 ? 'active' : ''}">`
+      ).join('');
+    }
+
+    function escapeAttr(val) {
+      return String(val ?? '').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function syncMapEmbeds(val) {
+      state.about_map_embed = val;
+      state.contact_map_embed = val;
+      document.querySelectorAll('[data-cms-field="about_map_embed"], [data-cms-field="contact_map_embed"]').forEach(el => {
+        el.value = val;
+      });
+    }
+
+    function buildCmsPayload() {
+      collectInputsIntoState();
+      const newsCardsHtml = Object.entries(state.articles || {}).map(([id, art]) => `
+        <article class="news-item bg-white rounded-3xl overflow-hidden border border-brand-100 shadow-sm flex flex-col justify-between" data-category="${escapeAttr(art.category || 'announcement')}">
+          <div>
+            <div class="h-44 bg-brand-900 overflow-hidden">
+              ${art.image ? `<img src="${escapeAttr(art.image)}" alt="${escapeAttr(art.title)}" class="w-full h-full object-cover">` : `<div class="w-full h-full flex items-center justify-center text-brand-200 text-xs font-bold">Cooperative Bulletin</div>`}
+            </div>
+            <div class="p-6">
+              <span class="inline-block bg-brand-100 text-[#0BA652] text-[10px] font-extrabold uppercase px-3 py-1 rounded-full">${escapeHtml(art.category || 'update')}</span>
+              <h3 class="text-lg font-extrabold text-brand-900 mt-2.5">${escapeHtml(art.title)}</h3>
+              <p class="text-xs text-gray-600 mt-2 line-clamp-3">${escapeHtml(art.summary || '')}</p>
+            </div>
+          </div>
+          <div class="px-6 pb-6 pt-3 border-t border-gray-50 flex items-center justify-between text-xs text-gray-500">
+            <span>${escapeHtml(art.date || '')}</span>
+            <button type="button" onclick="openArticleModal('${escapeAttr(id)}')" class="text-[#0BA652] font-bold hover:underline cursor-pointer">Read More</button>
+          </div>
+        </article>
+      `).join('');
+
+      return {
+        ...state,
+        news_feed: newsCardsHtml,
+        awardsGallery: state.awardsGallery,
+        triviaQuestions: state.triviaQuestions,
+        storeProducts: (state.storeProducts || []).filter(p => p.is_active !== false)
+      };
+    }
+
+    async function publishAllCmsChanges() {
+      const payload = buildCmsPayload();
+      saveState();
+
+      if (typeof window.hydrateWebsiteContent === 'function') {
+        window.hydrateWebsiteContent(payload);
+      }
+
+      if (sbAdmin) {
+        try {
+          await sbAdmin.from('site_cms').upsert({ id: 'main', payload, updated_at: new Date().toISOString() });
+          showAlert('CMS content saved locally and synced to Supabase.', 'success');
+          return;
+        } catch (err) {
+          showAlert('Saved locally, but Supabase sync reported: ' + err.message, 'warning');
+          return;
+        }
+      }
+      showAlert('CMS changes saved and ready for index.html hydration.', 'success');
+    }
+
+    // Hero Slides Editor
+    function renderHeroSlidesEditor() {
+      const wrap = document.getElementById('admin-hero-slides-list');
+      if (!wrap) return;
+      const slides = state.heroSlides || [];
+      wrap.innerHTML = slides.map((s, idx) => `
+        <div class="flex flex-col sm:flex-row gap-2 bg-brand-50/60 p-2.5 rounded-xl border border-brand-100">
+          <input type="url" value="${escapeAttr(s.src)}" onchange="updateHeroSlide(${idx}, 'src', this.value)" placeholder="Slide image URL" class="flex-1 px-3 py-2 rounded-lg border border-gray-200 bg-white text-xs">
+          <input type="text" value="${escapeAttr(s.alt)}" onchange="updateHeroSlide(${idx}, 'alt', this.value)" placeholder="Alt caption" class="sm:w-48 px-3 py-2 rounded-lg border border-gray-200 bg-white text-xs">
+          <button type="button" onclick="removeHeroSlide(${idx})" class="px-3 py-2 rounded-lg bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100 cursor-pointer">Remove</button>
+        </div>
+      `).join('');
+    }
+
+    function addHeroSlideItem() {
+      state.heroSlides = state.heroSlides || [];
+      state.heroSlides.push({ src: '', alt: `Slide ${state.heroSlides.length + 1}` });
+      renderHeroSlidesEditor();
+      saveState();
+    }
+
+    function updateHeroSlide(idx, field, val) {
+      if (state.heroSlides[idx]) {
+        state.heroSlides[idx][field] = val;
+        saveState();
+      }
+    }
+
+    function removeHeroSlide(idx) {
+      state.heroSlides.splice(idx, 1);
+      renderHeroSlidesEditor();
+      saveState();
+    }
+
+    // News Editor
+    function saveNewsArticle(e) {
+      e.preventDefault();
+      const id = 'art-' + Date.now();
+      state.articles = state.articles || {};
+      const bodyRaw = document.getElementById('news-art-body').value.trim();
+      const bodyHtml = bodyRaw.startsWith('<') ? bodyRaw : bodyRaw.split(/
++/).map(p => `<p>${escapeHtml(p)}</p>`).join('');
+
+      state.articles[id] = {
+        title: document.getElementById('news-art-title').value.trim(),
+        category: document.getElementById('news-art-cat').value,
+        badgeClass: 'bg-[#0BA652] text-white',
+        author: document.getElementById('news-art-author').value.trim() || 'Cooperative Admin',
+        date: document.getElementById('news-art-date').value.trim() || new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+        readTime: document.getElementById('news-art-readtime').value.trim() || '3 min read',
+        statusText: 'Published',
+        image: document.getElementById('news-art-img').value.trim(),
+        summary: document.getElementById('news-art-summary').value.trim(),
+        contentHtml: bodyHtml
+      };
+      e.target.reset();
+      renderNewsEditorList();
+      publishAllCmsChanges();
+    }
+
+    function deleteNewsArticle(id) {
+      if (state.articles && state.articles[id]) {
+        delete state.articles[id];
+        renderNewsEditorList();
+        publishAllCmsChanges();
+      }
+    }
+
+    function renderNewsEditorList() {
+      const wrap = document.getElementById('admin-news-list');
+      if (!wrap) return;
+      const entries = Object.entries(state.articles || {});
+      if (!entries.length) {
+        wrap.innerHTML = '<p class="text-xs text-gray-400">No news articles created yet.</p>';
+        return;
+      }
+      wrap.innerHTML = entries.map(([id, art]) => `
+        <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-gray-100 bg-white">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-brand-100 text-[#0BA652]">${escapeHtml(art.category)}</span>
+            <h4 class="font-bold text-sm text-brand-900 mt-1">${escapeHtml(art.title)}</h4>
+            <p class="text-xs text-gray-500">${escapeHtml(art.date)} • ${escapeHtml(art.author)}</p>
+          </div>
+          <button onclick="deleteNewsArticle('${escapeAttr(id)}')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-red-50 text-red-600 hover:bg-red-100 cursor-pointer">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    // Awards Editor
+    function renderAwardsEditorList() {
+      const wrap = document.getElementById('admin-awards-list');
+      if (!wrap) return;
+      const list = state.awardsGallery || [];
+      wrap.innerHTML = list.map((item, idx) => `
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-brand-50/60 p-3 rounded-xl border border-brand-100">
+          <input type="text" value="${escapeAttr(item.title)}" onchange="updateAward(${idx}, 'title', this.value)" placeholder="Award title" class="px-3 py-2 rounded-lg border border-gray-200 bg-white text-xs">
+          <input type="text" value="${escapeAttr(item.issuer)}" onchange="updateAward(${idx}, 'issuer', this.value)" placeholder="Issuing body" class="px-3 py-2 rounded-lg border border-gray-200 bg-white text-xs">
+          <input type="url" value="${escapeAttr(item.src)}" onchange="updateAward(${idx}, 'src', this.value)" placeholder="Award image URL" class="px-3 py-2 rounded-lg border border-gray-200 bg-white text-xs">
+          <button type="button" onclick="removeAward(${idx})" class="px-3 py-2 rounded-lg bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100 cursor-pointer">Remove</button>
+        </div>
+      `).join('');
+    }
+
+    function addAwardItem() {
+      state.awardsGallery = state.awardsGallery || [];
+      state.awardsGallery.push({ title: 'New Recognition', issuer: 'Cooperative Council', src: '' });
+      renderAwardsEditorList();
+      saveState();
+    }
+
+    function updateAward(idx, field, val) {
+      if (state.awardsGallery[idx]) {
+        state.awardsGallery[idx][field] = val;
+        saveState();
+      }
+    }
+
+    function removeAward(idx) {
+      state.awardsGallery.splice(idx, 1);
+      renderAwardsEditorList();
+      saveState();
+    }
+
+    // Trivia Editor
+    function renderTriviaEditorList() {
+      const wrap = document.getElementById('admin-trivia-list');
+      if (!wrap) return;
+      const qs = state.triviaQuestions || [];
+      wrap.innerHTML = qs.map((q, idx) => `
+        <div class="p-4 rounded-2xl border border-brand-100 bg-brand-50/50 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-brand-900">Question ${idx + 1}</span>
+            <button type="button" onclick="removeTriviaQuestion(${idx})" class="text-xs font-bold text-red-600 hover:underline cursor-pointer">Remove</button>
+          </div>
+          <input type="text" value="${escapeAttr(q.question)}" onchange="updateTriviaQuestion(${idx}, 'question', this.value)" placeholder="Question prompt" class="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            ${[0, 1, 2].map(optIdx => `
+              <input type="text" value="${escapeAttr((q.options || [])[optIdx] || '')}" onchange="updateTriviaOption(${idx}, ${optIdx}, this.value)" placeholder="Option ${optIdx + 1}" class="px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+            `).join('')}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select onchange="updateTriviaQuestion(${idx}, 'correctIndex', Number(this.value))" class="px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+              <option value="0" ${q.correctIndex === 0 ? 'selected' : ''}>Correct: Option 1</option>
+              <option value="1" ${q.correctIndex === 1 ? 'selected' : ''}>Correct: Option 2</option>
+              <option value="2" ${q.correctIndex === 2 ? 'selected' : ''}>Correct: Option 3</option>
+            </select>
+            <input type="text" value="${escapeAttr(q.explanation || '')}" onchange="updateTriviaQuestion(${idx}, 'explanation', this.value)" placeholder="Explanation shown when answered right" class="px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs">
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addTriviaQuestionItem() {
+      state.triviaQuestions = state.triviaQuestions || [];
+      state.triviaQuestions.push({
+        question: 'New cooperative trivia question?',
+        options: ['Choice A', 'Choice B', 'Choice C'],
+        correctIndex: 0,
+        explanation: 'Great job!'
+      });
+      renderTriviaEditorList();
+      saveState();
+    }
+
+    function updateTriviaQuestion(idx, field, val) {
+      if (state.triviaQuestions[idx]) {
+        state.triviaQuestions[idx][field] = val;
+        saveState();
+      }
+    }
+
+    function updateTriviaOption(idx, optIdx, val) {
+      if (state.triviaQuestions[idx]) {
+        state.triviaQuestions[idx].options = state.triviaQuestions[idx].options || [];
+        state.triviaQuestions[idx].options[optIdx] = val;
+        saveState();
+      }
+    }
+
+    function removeTriviaQuestion(idx) {
+      state.triviaQuestions.splice(idx, 1);
+      renderTriviaEditorList();
+      saveState();
+    }
+
+    // Store Products & Orders
+    function formatPHP(v) {
+      return new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(Number(v) || 0);
+    }
+
+    async function addStoreProduct(e) {
+      e.preventDefault();
+      const item = {
+        id: 'prod-' + Date.now(),
+        name: document.getElementById('prod-name').value.trim(),
+        category: document.getElementById('prod-cat').value,
+        member_price: Number(document.getElementById('prod-price').value || 0),
+        stock_qty: Number(document.getElementById('prod-stock').value || 0),
+        image_url: document.getElementById('prod-img').value.trim(),
+        description: document.getElementById('prod-desc').value.trim(),
+        is_active: true
+      };
+      state.storeProducts = state.storeProducts || [];
+      state.storeProducts.unshift(item);
+      e.target.reset();
+      renderStoreEditorTable();
+      await publishAllCmsChanges();
+
+      if (sbAdmin) {
+        try {
+          await sbAdmin.from('store_products').insert([item]);
+        } catch (err) {
+          console.warn('Supabase store_products insert note:', err.message);
+        }
+      }
+    }
+
+    function toggleStoreProductActive(id) {
+      const prod = (state.storeProducts || []).find(p => p.id === id);
+      if (prod) {
+        prod.is_active = prod.is_active === false ? true : false;
+        renderStoreEditorTable();
+        publishAllCmsChanges();
+      }
+    }
+
+    function deleteStoreProduct(id) {
+      state.storeProducts = (state.storeProducts || []).filter(p => p.id !== id);
+      renderStoreEditorTable();
+      publishAllCmsChanges();
+    }
+
+    function renderStoreEditorTable() {
+      const tbody = document.getElementById('admin-store-rows');
+      if (!tbody) return;
+      const items = state.storeProducts || [];
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-5 text-center text-gray-400">No products in catalog.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = items.map(p => `
+        <tr>
+          <td class="py-2.5 px-3 font-bold text-brand-900">${escapeHtml(p.name)}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-brand-100 text-[#0BA652] font-bold text-[10px]">${escapeHtml(p.category)}</span></td>
+          <td class="py-2.5 px-3 font-semibold">${formatPHP(p.member_price)}</td>
+          <td class="py-2.5 px-3">${Number(p.stock_qty || 0)}</td>
+          <td class="py-2.5 px-3">${p.is_active === false ? '<span class="text-gray-400 font-semibold">Hidden</span>' : '<span class="text-[#0BA652] font-bold">Active</span>'}</td>
+          <td class="py-2.5 px-3 text-right space-x-1">
+            <button onclick="toggleStoreProductActive('${escapeAttr(p.id)}')" class="px-2.5 py-1 rounded-full bg-brand-50 text-brand-900 font-bold cursor-pointer">Toggle</button>
+            <button onclick="deleteStoreProduct('${escapeAttr(p.id)}')" class="px-2.5 py-1 rounded-full bg-red-50 text-red-600 font-bold cursor-pointer">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function updateOrderStatus(ref, newStatus) {
+      const order = (state.orders || []).find(o => o.order_reference === ref);
+      if (order) {
+        order.status = newStatus;
+        saveState();
+        renderOrdersTable();
+      }
+    }
+
+    function renderOrdersTable() {
+      const tbody = document.getElementById('admin-orders-rows');
+      if (!tbody) return;
+      const orders = state.orders || [];
+      if (!orders.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-5 text-center text-gray-400">No store orders recorded yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = orders.map(o => `
+        <tr>
+          <td class="py-2.5 px-3 font-mono font-bold text-brand-900">${escapeHtml(o.order_reference)}</td>
+          <td class="py-2.5 px-3">${escapeHtml(o.member_identifier)}</td>
+          <td class="py-2.5 px-3 font-bold text-[#0BA652]">${formatPHP(o.total_amount)}</td>
+          <td class="py-2.5 px-3">${escapeHtml(o.payment_method)}</td>
+          <td class="py-2.5 px-3 font-bold">${escapeHtml(o.status || 'Pending')}</td>
+          <td class="py-2.5 px-3 text-right space-x-1">
+            <button onclick="updateOrderStatus('${escapeAttr(o.order_reference)}', 'Completed')" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold cursor-pointer">Complete</button>
+            <button onclick="updateOrderStatus('${escapeAttr(o.order_reference)}', 'Cancelled')" class="px-2.5 py-1 rounded-full bg-red-50 text-red-600 font-bold cursor-pointer">Cancel</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Members, Loans, Milk & Inquiries
+    function setApplicationStatus(id, status) {
+      const app = (state.applications || []).find(a => String(a.id) === String(id));
+      if (app) {
+        app.status = status;
+        saveState();
+        renderMembersTable();
+      }
+    }
+
+    function renderMembersTable() {
+      const tbody = document.getElementById('admin-members-rows');
+      if (!tbody) return;
+      const list = state.applications || [];
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-5 text-center text-gray-400">No membership applications recorded yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(a => `
+        <tr>
+          <td class="py-2.5 px-3 font-bold text-brand-900">${escapeHtml(a.full_name)}</td>
+          <td class="py-2.5 px-3">${escapeHtml(a.mobile_number || '')} ${a.email ? '• ' + escapeHtml(a.email) : ''}</td>
+          <td class="py-2.5 px-3">${escapeHtml(a.membership_category || '')}</td>
+          <td class="py-2.5 px-3">${Number(a.cattle_count || 0)}</td>
+          <td class="py-2.5 px-3 font-bold">${escapeHtml(a.status || 'Pending')}</td>
+          <td class="py-2.5 px-3 text-right space-x-1">
+            <button onclick="setApplicationStatus('${escapeAttr(a.id)}', 'Approved')" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold cursor-pointer">Approve</button>
+            <button onclick="setApplicationStatus('${escapeAttr(a.id)}', 'Rejected')" class="px-2.5 py-1 rounded-full bg-red-50 text-red-600 font-bold cursor-pointer">Reject</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function setLoanStatus(id, status) {
+      const loan = (state.loans || []).find(l => String(l.id) === String(id));
+      if (loan) {
+        loan.status = status;
+        saveState();
+        renderLoansTable();
+      }
+    }
+
+    function renderLoansTable() {
+      const tbody = document.getElementById('admin-loans-rows');
+      if (!tbody) return;
+      const list = state.loans || [];
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-5 text-center text-gray-400">No loan applications loaded yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(l => `
+        <tr>
+          <td class="py-2.5 px-3 font-bold text-brand-900">${escapeHtml(l.member_name || l.member_id || 'Member')}</td>
+          <td class="py-2.5 px-3">${escapeHtml(l.loan_type || '')}</td>
+          <td class="py-2.5 px-3 font-bold">${formatPHP(l.amount)}</td>
+          <td class="py-2.5 px-3">${escapeHtml(l.term || '')}</td>
+          <td class="py-2.5 px-3 font-bold">${escapeHtml(l.status || 'Pending')}</td>
+          <td class="py-2.5 px-3 text-right space-x-1">
+            <button onclick="setLoanStatus('${escapeAttr(l.id)}', 'Approved')" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold cursor-pointer">Approve</button>
+            <button onclick="setLoanStatus('${escapeAttr(l.id)}', 'Declined')" class="px-2.5 py-1 rounded-full bg-red-50 text-red-600 font-bold cursor-pointer">Decline</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function recordMilkDelivery(e) {
+      e.preventDefault();
+      const liters = Number(document.getElementById('milk-liters').value || 0);
+      const rate = Number(document.getElementById('milk-rate').value || 0);
+      state.milkLogs = state.milkLogs || [];
+      state.milkLogs.unshift({
+        id: 'milk-' + Date.now(),
+        member: document.getElementById('milk-member-id').value.trim(),
+        date: document.getElementById('milk-date').value,
+        liters,
+        rate,
+        total: liters * rate
+      });
+      e.target.reset();
+      saveState();
+      renderMilkTable();
+      showAlert('Daily milk delivery recorded.', 'success');
+    }
+
+    function renderMilkTable() {
+      const tbody = document.getElementById('admin-milk-rows');
+      if (!tbody) return;
+      const list = state.milkLogs || [];
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-gray-400">No milk deliveries logged yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(m => `
+        <tr>
+          <td class="py-2.5 px-3">${escapeHtml(m.date)}</td>
+          <td class="py-2.5 px-3 font-bold text-brand-900">${escapeHtml(m.member)}</td>
+          <td class="py-2.5 px-3">${Number(m.liters).toFixed(1)} L</td>
+          <td class="py-2.5 px-3">${formatPHP(m.rate)}</td>
+          <td class="py-2.5 px-3 font-bold text-[#0BA652]">${formatPHP(m.total)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderInquiriesList() {
+      const wrap = document.getElementById('admin-inquiries-list');
+      if (!wrap) return;
+      const list = state.inquiries || [];
+      if (!list.length) {
+        wrap.innerHTML = '<p class="text-xs text-gray-400 text-center py-6">No inquiries loaded yet.</p>';
+        return;
+      }
+      wrap.innerHTML = list.map(inq => `
+        <div class="p-4 rounded-2xl border border-gray-100 bg-brand-50/40 space-y-1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-extrabold text-brand-900">${escapeHtml(inq.full_name)}</span>
+            <span class="text-gray-500">${escapeHtml(inq.contact_info)}</span>
+          </div>
+          <p class="text-xs text-gray-700">${escapeHtml(inq.message)}</p>
+        </div>
+      `).join('');
+    }
+
+    // JSON Export / Import / Reset
+    function refreshJsonEditor() {
+      const ed = document.getElementById('cms-json-editor');
+      if (ed) ed.value = JSON.stringify(buildCmsPayload(), null, 2);
+    }
+
+    function exportCmsJson() {
+      const blob = new Blob([JSON.stringify(buildCmsPayload(), null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'cooperative-cms-state.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importCmsJson() {
+      const ed = document.getElementById('cms-json-editor');
+      if (!ed) return;
+      try {
+        const parsed = JSON.parse(ed.value);
+        state = deepMerge(structuredClone(DEFAULT_STATE), parsed);
+        populateFormInputsFromState();
+        publishAllCmsChanges();
+      } catch (err) {
+        showAlert('Invalid JSON in editor: ' + err.message, 'error');
+      }
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(DEFAULT_STATE);
+      populateFormInputsFromState();
+      showAlert('Admin state reset to clean defaults.', 'warning');
+    }
+
+    function updateKpis() {
+      const newsCount = Object.keys(state.articles || {}).length;
+      const storeCount = (state.storeProducts || []).length;
+      const appsCount = (state.applications || []).filter(a => (a.status || 'Pending') === 'Pending').length +
+                        (state.loans || []).filter(l => (l.status || 'Pending') === 'Pending').length;
+      const opsCount = (state.orders || []).length + (state.inquiries || []).length;
+
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = String(val); };
+      setText('kpi-news-count', newsCount);
+      setText('kpi-store-count', storeCount);
+      setText('kpi-apps-count', appsCount);
+      setText('kpi-ops-count', opsCount);
+    }
+
+    // Supabase Connection Bridge
+    function openConnectionModal() {
+      const saved = JSON.parse(localStorage.getItem(CONN_KEY) || '{}');
+      document.getElementById('sb-url-input').value = saved.url || '';
+      document.getElementById('sb-key-input').value = saved.key || '';
+      document.getElementById('connection-modal').classList.remove('hidden');
+    }
+
+    function closeConnectionModal() {
+      document.getElementById('connection-modal').classList.add('hidden');
+    }
+
+    async function connectSupabaseBackend() {
+      const url = document.getElementById('sb-url-input').value.trim();
+      const key = document.getElementById('sb-key-input').value.trim();
+      if (!url || !key || !window.supabase) {
+        showAlert('Provide a valid Supabase URL and Anon Key.', 'warning');
+        return;
+      }
+      sbAdmin = window.supabase.createClient(url, key);
+      localStorage.setItem(CONN_KEY, JSON.stringify({ url, key }));
+      const pill = document.getElementById('conn-status-pill');
+      if (pill) {
+        pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Supabase Connected';
+      }
+      closeConnectionModal();
+      await loadOperationsData();
+      showAlert('Connected to Supabase backend.', 'success');
+    }
+
+    async function syncStoreProducts() {
+      if (!sbAdmin) {
+        renderStoreEditorTable();
+        return;
+      }
+      try {
+        const { data, error } = await sbAdmin.from('store_products').select('*');
+        if (!error && Array.isArray(data) && data.length) {
+          state.storeProducts = data;
+          saveState();
+          renderStoreEditorTable();
+        }
+      } catch (err) {
+        console.warn('Store sync error:', err.message);
+      }
+    }
+
+    async function loadOperationsData() {
+      if (!sbAdmin) return;
+      const tryFetch = async (table, targetKey) => {
+        try {
+          const { data, error } = await sbAdmin.from(table).select('*').order('created_at', { ascending: false }).limit(50);
+          if (!error && Array.isArray(data)) state[targetKey] = data;
+        } catch (_) {}
+      };
+      await Promise.all([
+        tryFetch('store_products', 'storeProducts'),
+        tryFetch('store_orders', 'orders'),
+        tryFetch('membership_applications', 'applications'),
+        tryFetch('loan_applications', 'loans'),
+        tryFetch('contact_inquiries', 'inquiries')
+      ]);
+      saveState();
+      populateFormInputsFromState();
+    }
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      populateFormInputsFromState();
+      if (window.lucide) lucide.createIcons();
+
+      try {
+        const savedConn = JSON.parse(localStorage.getItem(CONN_KEY) || 'null');
+        if (savedConn?.url && savedConn?.key && window.supabase) {
+          sbAdmin = window.supabase.createClient(savedConn.url, savedConn.key);
+          const pill = document.getElementById('conn-status-pill');
+          if (pill) {
+            pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+            pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Supabase Connected';
+          }
+          await loadOperationsData();
+        }
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>
