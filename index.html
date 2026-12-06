@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-cms="site_title">Cooperative Portal</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f7f2',
+              100: '#e4f0e7',
+              200: '#c8e2d1',
+              300: '#a3ceb2',
+              400: '#6fae88',
+              500: '#f59e0b',
+              600: '#098541',
+              700: '#0BA652',
+              800: '#098541',
+              900: '#0b3d2c',
+              dark: '#08281d',
+            },
+            mint: {
+              50: '#f6faf7',
+              100: '#e8f3ec',
+              200: '#d5e9dc',
+              300: '#b8dbc4',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --coop-primary: #0BA652;
+      --coop-primary-hover: #098c45;
+      --coop-deep: #0b3d2c;
+      --surface-canvas: #f8faf9;
+      --surface-card: #ffffff;
+      --border-subtle: #e5ece8;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--surface-canvas);
+      color: #132a22;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-bg-gradient {
+      background: radial-gradient(circle at 85% 15%, rgba(11, 166, 82, 0.08) 0%, transparent 45%),
+                  linear-gradient(180deg, #ffffff 0%, #f4f8f6 100%);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    /* Tactile 3D Embossed CTA Styles */
+    .cta-emboss-primary {
+      background: linear-gradient(180deg, #10bd5f 0%, #0BA652 55%, #088a43 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.45);
+      border-left: 1px solid rgba(255, 255, 255, 0.25);
+      border-right: 1px solid rgba(5, 65, 32, 0.35);
+      border-bottom: 1px solid #054d26;
+      box-shadow:
+        0 4px 0 #066331,
+        0 7px 14px rgba(8, 40, 29, 0.24),
+        inset 0 1px 1px rgba(255, 255, 255, 0.55),
+        inset 0 -2px 4px rgba(5, 65, 32, 0.35);
+      text-shadow: 0 1px 1px rgba(4, 48, 24, 0.45);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .cta-emboss-primary:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+      box-shadow:
+        0 5px 0 #066331,
+        0 10px 18px rgba(8, 40, 29, 0.28),
+        inset 0 1px 1px rgba(255, 255, 255, 0.65),
+        inset 0 -2px 4px rgba(5, 65, 32, 0.35);
+    }
+    .cta-emboss-primary:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 #066331,
+        0 2px 5px rgba(8, 40, 29, 0.22),
+        inset 0 2px 4px rgba(4, 48, 24, 0.45);
+    }
+
+    .cta-emboss-light {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f8f4 100%);
+      border: 1.5px solid #0BA652;
+      border-top-color: #29c770;
+      color: #0b3d2c;
+      box-shadow:
+        0 4px 0 #098541,
+        0 7px 14px rgba(8, 40, 29, 0.14),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -2px 3px rgba(11, 166, 82, 0.14);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+    .cta-emboss-light:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #e4f3ea 100%);
+      color: #0BA652;
+      transform: translateY(-1px);
+      box-shadow:
+        0 5px 0 #098541,
+        0 10px 18px rgba(8, 40, 29, 0.18),
+        inset 0 1.5px 0 rgba(255, 255, 255, 1),
+        inset 0 -2px 3px rgba(11, 166, 82, 0.18);
+    }
+    .cta-emboss-light:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 #098541,
+        0 2px 5px rgba(8, 40, 29, 0.15),
+        inset 0 2px 4px rgba(9, 133, 65, 0.25);
+    }
+
+    .cta-emboss-pill {
+      background: linear-gradient(180deg, #eef7f1 0%, #dcece2 100%);
+      border-top: 1px solid #ffffff;
+      border-left: 1px solid rgba(255, 255, 255, 0.8);
+      border-right: 1px solid rgba(11, 61, 44, 0.14);
+      border-bottom: 1px solid rgba(11, 61, 44, 0.22);
+      box-shadow:
+        0 2px 0 #b8dbc4,
+        0 4px 8px rgba(8, 40, 29, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .cta-emboss-pill:hover {
+      transform: translateY(-1px);
+      box-shadow:
+        0 3px 0 #a3ceb2,
+        0 6px 10px rgba(8, 40, 29, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+    .cta-emboss-pill:active {
+      transform: translateY(1.5px);
+      box-shadow:
+        0 0.5px 0 #a3ceb2,
+        inset 0 1.5px 3px rgba(11, 61, 44, 0.18);
+    }
+
+    /* Clean Card Elevation */
+    .pro-card {
+      background: #ffffff;
+      border: 1px solid #e5ece8;
+      box-shadow: 0 1px 3px rgba(11, 61, 44, 0.03), 0 6px 16px rgba(11, 61, 44, 0.02);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .pro-card:hover {
+      border-color: #bdd6c8;
+      box-shadow: 0 10px 25px -5px rgba(11, 61, 44, 0.07);
+    }
+
+    /* Hero Image Transition Slideshow */
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1);
+      transition: opacity 0.9s ease-in-out, visibility 0.9s ease-in-out, transform 6s ease-out;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .hero-slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1.05);
+      z-index: 2;
+      pointer-events: auto;
+    }
+    .hero-carousel-arrow {
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.2s ease, background-color 0.2s ease;
+    }
+    #hero-carousel:hover .hero-carousel-arrow,
+    .hero-carousel-arrow:focus-visible {
+      opacity: 1;
+    }
+    @media (max-width: 640px) {
+      .hero-carousel-arrow {
+        opacity: 1;
+      }
+    }
+
+    /* Moving Awards Banner Strip (Marquee) */
+    @keyframes awardsMarqueeScroll {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+    .awards-marquee-wrapper {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      mask-image: linear-gradient(to right, transparent 0%, black 3%, black 97%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 3%, black 97%, transparent 100%);
+    }
+    .awards-marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 1.25rem;
+      animation: awardsMarqueeScroll 42s linear infinite;
+      will-change: transform;
+    }
+    .awards-marquee-wrapper:hover .awards-marquee-track,
+    .awards-marquee-track.paused {
+      animation-play-state: paused;
+    }
+    .award-banner-card {
+      width: 260px;
+      flex-shrink: 0;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .award-banner-card:hover {
+      transform: translateY(-4px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-[#0BA652] selection:text-white">
+
+  <!-- ================= HEADER & NAV ================= -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-200/80 transition-all duration-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-4">
+      
+      <!-- Logo & Brand Name Slot -->
+      <a href="#" onclick="switchTab('home')" class="flex items-center gap-3 group shrink-0">
+        <div id="site-logo-container" data-cms="site_logo" class="w-11 h-11 rounded-xl bg-brand-100 border border-brand-200 flex items-center justify-center text-[#0BA652] font-extrabold text-sm shrink-0 overflow-hidden">
+          <i data-lucide="image" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 id="site-brand-title" data-cms="site_brand_title" class="font-extrabold text-brand-900 text-sm sm:text-base leading-tight tracking-tight min-w-[140px]"></h1>
+          <p id="nav-subtitle" data-cms="site_subtitle" class="text-[11px] font-semibold text-[#0BA652] tracking-wide"></p>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav id="desktop-nav" class="hidden lg:flex items-center bg-gray-100/80 p-1 rounded-full border border-gray-200/60">
+        <button onclick="switchTab('home')" id="nav-home" class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#0BA652] border-b-2 border-[#0BA652] transition">Home</button>
+        <button onclick="switchTab('about')" id="nav-about" class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold text-gray-600 hover:text-brand-900 border-b-2 border-transparent transition">About Us</button>
+        <button onclick="switchTab('products')" id="nav-products" class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold text-gray-600 hover:text-brand-900 border-b-2 border-transparent transition">Products &amp; Services</button>
+        <button onclick="switchTab('gallery')" id="nav-gallery" class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold text-gray-600 hover:text-brand-900 border-b-2 border-transparent transition">Gallery</button>
+        <button onclick="switchTab('youth')" id="nav-youth" class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold text-gray-600 hover:text-brand-900 border-b-2 border-transparent transition">Youth Hub</button>
+        <button onclick="switchTab('contact')" id="nav-contact" class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold text-gray-600 hover:text-brand-900 border-b-2 border-transparent transition">Contact</button>
+        <button onclick="switchTab('store')" id="nav-store" class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold text-gray-600 hover:text-brand-900 border-b-2 border-transparent transition flex items-center gap-1.5">
+          <span>Coop Store</span>
+          <span id="cart-badge" class="hidden bg-[#0BA652] text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+        </button>
+      </nav>
+
+      <!-- Right Action Tools -->
+      <div class="hidden sm:flex items-center space-x-2.5 shrink-0">
+        <button onclick="toggleLanguage()" class="cta-emboss-pill text-brand-900 font-semibold text-xs px-3.5 py-2 rounded-full flex items-center gap-1.5">
+          <i data-lucide="globe" class="w-3.5 h-3.5 text-[#0BA652]"></i>
+          <span id="lang-btn-text">Filipino</span>
+        </button>
+
+        <button onclick="switchTab('portal')" class="cta-emboss-primary text-white font-semibold text-xs px-4 py-2 rounded-full flex items-center gap-1.5">
+          <i data-lucide="user" class="w-3.5 h-3.5"></i>
+          <span id="login-btn-text">Login</span>
+        </button>
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <div class="flex items-center space-x-2 lg:hidden">
+        <button onclick="toggleLanguage()" class="bg-gray-100 text-brand-900 p-2 rounded-full">
+          <i data-lucide="globe" class="w-4 h-4"></i>
+        </button>
+        <button onclick="toggleMobileMenu()" class="text-brand-900 p-2 rounded-xl hover:bg-gray-100 transition">
+          <i data-lucide="menu" id="menu-icon" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-b border-gray-200 px-4 pt-2 pb-5 space-y-1 shadow-lg">
+      <button onclick="switchTab('home')" class="w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold text-brand-900 hover:bg-gray-50">Home</button>
+      <button onclick="switchTab('about')" class="w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50">About Us</button>
+      <button onclick="switchTab('products')" class="w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50">Products &amp; Services</button>
+      <button onclick="switchTab('gallery')" class="w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50">Gallery</button>
+      <button onclick="switchTab('youth')" class="w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50">Youth Hub</button>
+      <button onclick="switchTab('contact')" class="w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50">Contact</button>
+      <button onclick="switchTab('store')" class="w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50 flex justify-between items-center">
+        <span>Coop Store</span>
+        <span class="bg-[#0BA652] text-white text-xs font-bold px-2 py-0.5 rounded-full" id="mobile-cart-badge">0</span>
+      </button>
+      <div class="pt-2 border-t border-gray-100">
+        <button onclick="switchTab('portal')" class="w-full cta-emboss-primary text-white text-sm font-semibold py-2.5 rounded-full flex items-center justify-center gap-2">
+          <i data-lucide="user" class="w-4 h-4"></i>
+          <span id="mobile-login-text">Member Login &amp; Portal</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT AREA ================= -->
+  <main class="flex-grow">
+    
+    <!-- PAGE 1: HOME PAGE -->
+    <div id="page-home" class="page-content">
+      
+      <!-- HERO SECTION -->
+      <section id="home-hero-section" class="hero-bg-gradient pt-10 pb-16 md:py-20 border-b border-gray-200/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            
+            <!-- Left Hero Content Slot -->
+            <div class="lg:col-span-6 space-y-6">
+              <div class="inline-flex items-center gap-2 bg-white text-[#0b3d2c] font-semibold text-xs px-3.5 py-1.5 rounded-full border border-gray-200 shadow-2xs">
+                <span class="w-2 h-2 rounded-full bg-[#0BA652]"></span>
+                <span id="hero-badge" data-cms="hero_badge"></span>
+              </div>
+
+              <h1 id="hero-title" data-cms="hero_title" class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-[#0b3d2c] leading-[1.15] tracking-tight min-h-[2.5rem]"></h1>
+
+              <p id="hero-desc" data-cms="hero_description" class="text-gray-600 text-base leading-relaxed max-w-xl min-h-[3rem]"></p>
+
+              <!-- CTA Action Buttons -->
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
+                <button onclick="switchTab('portal')" class="cta-emboss-primary text-white font-semibold text-sm px-6 py-3.5 rounded-full flex items-center justify-center gap-2">
+                  <i data-lucide="users" class="w-4 h-4"></i>
+                  <span id="hero-cta-portal" data-cms="hero_cta_primary">Member Portal</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+
+                <button onclick="switchTab('store')" class="cta-emboss-light font-semibold text-sm px-6 py-3.5 rounded-full flex items-center justify-center gap-2">
+                  <i data-lucide="store" class="w-4 h-4 text-[#0BA652]"></i>
+                  <span id="hero-cta-store" data-cms="hero_cta_secondary">Coop Store</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Hero Carousel Slot -->
+            <div class="lg:col-span-6 relative">
+              <div id="hero-carousel" class="relative rounded-2xl overflow-hidden shadow-xl border border-gray-200/80 h-[360px] sm:h-[430px] bg-brand-900 group">
+                
+                <!-- Dynamic Slides Container (Populated by Admin Portal) -->
+                <div id="hero-slides-container" data-cms="hero_slides" class="absolute inset-0 w-full h-full flex items-center justify-center text-brand-200/70 text-xs font-semibold">
+                  <span>Hero Slideshow Container</span>
+                </div>
+                
+                <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent z-[3] pointer-events-none"></div>
+
+                <!-- Previous / Next Controls -->
+                <button type="button" id="hero-prev-btn" aria-label="Previous photo" class="hero-carousel-arrow absolute left-3 top-[40%] -translate-y-1/2 z-[6] w-9 h-9 rounded-full bg-white/90 hover:bg-white text-brand-900 shadow-sm flex items-center justify-center cursor-pointer">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <button type="button" id="hero-next-btn" aria-label="Next photo" class="hero-carousel-arrow absolute right-3 top-[40%] -translate-y-1/2 z-[6] w-9 h-9 rounded-full bg-white/90 hover:bg-white text-brand-900 shadow-sm flex items-center justify-center cursor-pointer">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+
+                <!-- Slide Indicator Pills -->
+                <div id="hero-carousel-dots" class="absolute top-3.5 right-3.5 z-[6] flex items-center gap-1.5 bg-black/40 backdrop-blur-md px-2.5 py-1.5 rounded-full"></div>
+
+                <!-- Glassmorphic Hero Metrics Dock -->
+                <div id="hero-metrics-dock" data-cms="hero_metrics" class="absolute bottom-3.5 left-3.5 right-3.5 z-[5] bg-white/95 backdrop-blur-md rounded-xl p-4 border border-white/60 shadow-lg">
+                  <div class="grid grid-cols-2 divide-x divide-gray-200">
+                    <div class="flex items-center gap-3 pr-3">
+                      <div class="w-10 h-10 rounded-lg bg-emerald-50 text-[#0BA652] flex items-center justify-center shrink-0">
+                        <i data-lucide="milk" class="w-5 h-5"></i>
+                      </div>
+                      <div>
+                        <div id="stat-milk-val" data-cms="hero_metric_1_value" class="text-lg sm:text-xl font-extrabold text-brand-900 tracking-tight">--</div>
+                        <div id="stat-milk-label" data-cms="hero_metric_1_label" class="text-[11px] font-medium text-gray-500">Metric 1</div>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center gap-3 pl-4">
+                      <div class="w-10 h-10 rounded-lg bg-emerald-50 text-[#0BA652] flex items-center justify-center shrink-0 font-extrabold text-base">
+                        ₱
+                      </div>
+                      <div>
+                        <div id="stat-payout-val" data-cms="hero_metric_2_value" class="text-lg sm:text-xl font-extrabold text-brand-900 tracking-tight">--</div>
+                        <div id="stat-payout-label" data-cms="hero_metric_2_label" class="text-[11px] font-medium text-gray-500">Metric 2</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+
+          <!-- KEY FEATURE CARDS BAR (Populated by Admin Portal) -->
+          <div id="home-feature-cards" data-cms="home_feature_cards" class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-14"></div>
+
+        </div>
+      </section>
+
+      <!-- COMMUNITY IMPACT HIGHLIGHTS SECTION -->
+      <section id="home-impact-section" class="py-12 bg-white border-t border-b border-brand-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-10">
+            <span id="home-sec2-subtitle" data-cms="impact_badge" class="text-xs font-bold uppercase tracking-widest text-[#0BA652]"></span>
+            <h2 id="home-sec2-title" data-cms="impact_title" class="text-2xl sm:text-3xl font-extrabold text-brand-900 mt-1"></h2>
+            <p id="home-sec2-desc" data-cms="impact_description" class="text-gray-600 text-sm sm:text-base mt-2"></p>
+          </div>
+
+          <!-- Impact Stats Grid (Populated by Admin Portal) -->
+          <div id="home-impact-stats" data-cms="impact_stats" class="grid grid-cols-1 md:grid-cols-4 gap-6 text-center"></div>
+        </div>
+      </section>
+
+      <!-- LATEST NEWS & ANNOUNCEMENTS FEED -->
+      <section id="home-news-section" class="py-16 bg-[#f0f7f2]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-6">
+            <div>
+              <span id="news-badge" data-cms="news_badge" class="text-xs font-bold uppercase tracking-widest text-[#0BA652] bg-brand-100 px-3 py-1 rounded-full"></span>
+              <h2 id="news-section-title" data-cms="news_title" class="text-3xl font-extrabold text-brand-900 mt-3"></h2>
+              <p id="news-section-sub" data-cms="news_subtitle" class="text-gray-600 text-sm sm:text-base mt-1"></p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="news-search-input" onkeyup="filterNews()" placeholder="Search updates..." class="pl-9 pr-4 py-2 bg-white rounded-full border border-brand-200 text-xs sm:text-sm focus:outline-none focus:border-[#0BA652] w-full sm:w-48 shadow-xs">
+              </div>
+
+              <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0" id="news-category-filters">
+                <button onclick="setNewsFilter('all')" id="filter-btn-all" class="news-filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-[#0BA652] text-white shadow-xs transition">All</button>
+                <button onclick="setNewsFilter('announcement')" id="filter-btn-announcement" class="news-filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white text-gray-600 hover:text-[#0BA652] border border-brand-200 transition">Announcements</button>
+                <button onclick="setNewsFilter('event')" id="filter-btn-event" class="news-filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white text-gray-600 hover:text-[#0BA652] border border-brand-200 transition">Events</button>
+                <button onclick="setNewsFilter('advisory')" id="filter-btn-advisory" class="news-filter-btn px-3.5 py-2 rounded-full text-xs font-bold bg-white text-gray-600 hover:text-[#0BA652] border border-brand-200 transition">Advisories</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic News Cards Grid (Populated by Admin Portal) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="news-cards-container" data-cms="news_feed"></div>
+
+          <div id="no-news-msg" class="text-center py-12 bg-white rounded-3xl border border-brand-100 mt-6">
+            <i data-lucide="newspaper" class="w-10 h-10 text-brand-300 mx-auto mb-2"></i>
+            <p class="text-brand-900 font-bold text-base">No news updates published yet</p>
+            <p class="text-gray-500 text-xs mt-1">Updates published via the Admin Portal will appear here.</p>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- FARMER SUCCESS STORIES -->
+      <section id="home-stories-section" class="py-16 bg-white border-t border-brand-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <div class="text-center max-w-3xl mx-auto mb-12">
+            <span id="stories-badge" data-cms="stories_badge" class="text-xs font-bold uppercase tracking-widest text-[#0BA652] bg-brand-100 px-3 py-1 rounded-full"></span>
+            <h2 id="stories-title" data-cms="stories_title" class="text-3xl font-extrabold text-brand-900 mt-3"></h2>
+            <p id="stories-sub" data-cms="stories_subtitle" class="text-gray-600 text-sm sm:text-base mt-2"></p>
+          </div>
+
+          <!-- Dynamic Farmer Stories Grid (Populated by Admin Portal) -->
+          <div id="farmer-stories-grid" data-cms="farmer_stories" class="grid grid-cols-1 lg:grid-cols-3 gap-8"></div>
+
+          <!-- Membership CTA Banner -->
+          <div id="home-cta-banner" data-cms="home_cta_banner" class="mt-12 bg-[#0BA652] rounded-3xl p-8 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-lg">
+            <div class="space-y-1 text-center md:text-left">
+              <h3 id="home-cta-title" data-cms="home_cta_title" class="text-2xl font-extrabold"></h3>
+              <p id="home-cta-desc" data-cms="home_cta_description" class="text-brand-100 text-sm"></p>
+            </div>
+            <button onclick="switchTab('portal'); showPortalSubTab('register');" class="cta-emboss-light text-brand-900 font-bold px-6 py-3.5 rounded-full text-sm shrink-0 flex items-center gap-2">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span id="home-cta-btn-label" data-cms="home_cta_button">Join Cooperative</span>
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+
+    <!-- PAGE 2: ABOUT US -->
+    <div id="page-about" class="page-content hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+        
+        <!-- Header Introduction -->
+        <div class="text-center max-w-3xl mx-auto">
+          <span id="about-badge" data-cms="about_badge" class="text-xs font-bold uppercase tracking-widest text-[#0BA652] bg-brand-100 px-3 py-1 rounded-full"></span>
+          <h2 id="about-title" data-cms="about_title" class="text-3xl sm:text-4xl font-extrabold text-brand-900 mt-3"></h2>
+          <p id="about-sub" data-cms="about_subtitle" class="text-gray-600 text-base mt-2"></p>
+        </div>
+
+        <!-- Mission & Vision Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div class="bg-white p-8 rounded-3xl border border-brand-100 shadow-sm">
+            <div class="w-12 h-12 bg-brand-100 rounded-2xl flex items-center justify-center mb-4">
+              <i data-lucide="target" class="w-6 h-6 text-[#0BA652]"></i>
+            </div>
+            <h3 id="about-mission-title" data-cms="about_mission_title" class="text-xl font-bold text-brand-900 mb-2"></h3>
+            <p id="about-mission-desc" data-cms="about_mission_desc" class="text-gray-600 leading-relaxed text-sm sm:text-base"></p>
+          </div>
+
+          <div class="bg-white p-8 rounded-3xl border border-brand-100 shadow-sm">
+            <div class="w-12 h-12 bg-brand-100 rounded-2xl flex items-center justify-center mb-4">
+              <i data-lucide="eye" class="w-6 h-6 text-[#0BA652]"></i>
+            </div>
+            <h3 id="about-vision-title" data-cms="about_vision_title" class="text-xl font-bold text-brand-900 mb-2"></h3>
+            <p id="about-vision-desc" data-cms="about_vision_desc" class="text-gray-600 leading-relaxed text-sm sm:text-base"></p>
+          </div>
+        </div>
+
+        <!-- SECTION 1: History and Development -->
+        <div id="about-history-section" class="bg-white p-8 sm:p-12 rounded-3xl border border-brand-100 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6 space-y-4">
+            <span id="about-history-badge" data-cms="about_history_badge" class="text-xs font-bold uppercase tracking-widest text-[#0BA652] bg-brand-100 px-3 py-1 rounded-full"></span>
+            <h3 id="about-history-title" data-cms="about_history_title" class="text-2xl sm:text-3xl font-extrabold text-brand-900"></h3>
+            <div id="about-history-body" data-cms="about_history_body" class="space-y-4 text-gray-600 text-sm sm:text-base leading-relaxed"></div>
+            <div class="flex items-center gap-3 pt-2 text-xs font-semibold text-brand-700">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-[#0BA652]"></i>
+              <span id="about-history-footnote" data-cms="about_history_footnote"></span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div id="about-history-media" data-cms="about_history_image" class="rounded-2xl overflow-hidden shadow-md border-2 border-brand-100 h-[280px] sm:h-[320px] bg-brand-50 flex items-center justify-center text-gray-400 text-xs">
+              <span>History Media Slot</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: Board of Directors, Committees & Management -->
+        <div id="about-governance-section" class="bg-[#e8f3ec] p-8 sm:p-10 rounded-3xl border border-brand-200">
+          <div class="text-center max-w-2xl mx-auto mb-8">
+            <span id="about-gov-badge" data-cms="about_gov_badge" class="text-xs font-bold uppercase tracking-widest text-[#0BA652] bg-white px-3 py-1 rounded-full"></span>
+            <h3 id="about-board-title" data-cms="about_board_title" class="text-2xl sm:text-3xl font-extrabold text-brand-900 mt-2"></h3>
+            <p id="about-board-sub" data-cms="about_board_subtitle" class="text-gray-600 text-sm mt-1"></p>
+          </div>
+          
+          <!-- Board of Directors Grid (Populated by Admin Portal) -->
+          <div id="about-board-grid" data-cms="about_board_members" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-10"></div>
+
+          <!-- Committees Grid (Populated by Admin Portal) -->
+          <div class="pt-6 border-t border-brand-200/80 mb-10">
+            <div id="about-committees-grid" data-cms="about_committees" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+          </div>
+
+          <!-- Core Management Team Grid (Populated by Admin Portal) -->
+          <div class="pt-6 border-t border-brand-200/80">
+            <div id="about-management-grid" data-cms="about_management" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center"></div>
+          </div>
+        </div>
+
+        <!-- SECTION 3: Recognitions and Awards -->
+        <div id="about-awards-section" class="bg-white p-8 sm:p-12 rounded-3xl border border-brand-100 shadow-sm">
+          <div class="text-center max-w-2xl mx-auto mb-10">
+            <span id="about-awards-badge" data-cms="about_awards_badge" class="text-xs font-bold uppercase tracking-widest text-[#0BA652] bg-brand-100 px-3 py-1 rounded-full"></span>
+            <h3 id="about-awards-title" data-cms="about_awards_title" class="text-2xl sm:text-3xl font-extrabold text-brand-900 mt-2"></h3>
+            <p id="about-awards-sub" data-cms="about_awards_subtitle" class="text-gray-600 text-sm sm:text-base mt-1"></p>
+          </div>
+
+          <!-- Moving Awards & Plaques Banner Strip -->
+          <div>
+            <div class="flex items-center justify-between mb-3 px-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#0BA652] flex items-center gap-1.5">
+                <i data-lucide="gallery-horizontal-end" class="w-4 h-4"></i> Awards &amp; Recognitions Showcase
+              </span>
+              <div class="flex items-center gap-2">
+                <button type="button" id="awards-marquee-toggle" onclick="toggleAwardsMarquee()" class="cta-emboss-pill text-[11px] font-bold text-brand-900 px-3.5 py-1.5 rounded-full flex items-center gap-1 cursor-pointer">
+                  <i data-lucide="pause" id="awards-marquee-icon" class="w-3 h-3"></i>
+                  <span id="awards-marquee-label">Pause Strip</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="awards-marquee-wrapper py-2 rounded-2xl bg-gradient-to-r from-brand-50/60 via-white to-brand-50/60 border border-brand-100 min-h-[140px]">
+              <div id="awards-marquee-track" data-cms="about_awards_gallery" class="awards-marquee-track px-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 4: Media Coverage & Featured News -->
+        <div id="about-media-section" class="bg-[#e8f3ec] p-8 sm:p-12 rounded-3xl border border-brand-200">
+          <div class="text-center max-w-2xl mx-auto mb-10">
+            <span id="about-media-badge" data-cms="about_media_badge" class="text-xs font-bold uppercase tracking-widest text-[#0BA652] bg-white px-3 py-1 rounded-full"></span>
+            <h3 id="about-media-title" data-cms="about_media_title" class="text-2xl sm:text-3xl font-extrabold text-brand-900 mt-2"></h3>
+            <p id="about-media-sub" data-cms="about_media_subtitle" class="text-gray-600 text-sm sm:text-base mt-1"></p>
+          </div>
+
+          <!-- Dynamic Media Articles Grid (Populated by Admin Portal) -->
+          <div id="about-media-grid" data-cms="about_media_articles" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+
+        <!-- SECTION 5: Interactive Location Map (ABOUT US PAGE) -->
+        <div id="about-location-section" class="bg-white p-8 sm:p-12 rounded-3xl border border-brand-100 shadow-sm">
+          <div class="text-center max-w-2xl mx-auto mb-8">
+            <span id="about-loc-badge" data-cms="about_loc_badge" class="text-xs font-bold uppercase tracking-widest text-[#0BA652] bg-brand-100 px-3 py-1 rounded-full"></span>
+            <h3 id="about-loc-title" data-cms="about_loc_title" class="text-2xl sm:text-3xl font-extrabold text-brand-900 mt-2"></h3>
+            <p id="about-loc-sub" data-cms="about_loc_subtitle" class="text-gray-600 text-sm sm:text-base mt-1"></p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div id="about-map-embed" data-cms="about_map_embed" class="lg:col-span-7 rounded-2xl overflow-hidden shadow-md border-2 border-brand-100 h-[380px] bg-brand-50 flex items-center justify-center text-gray-400 text-xs">
+              <span>Map Embed Container</span>
+            </div>
+
+            <div id="about-location-details" data-cms="about_location_details" class="lg:col-span-5 space-y-4 bg-brand-50 p-6 sm:p-8 rounded-2xl border border-brand-100"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PAGE 3: PRODUCTS & SERVICES -->
+    <div id="page-products" class="page-content hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="text-center max-w-3xl mx-auto mb-10">
+          <span id="prod-badge" data-cms="products_badge" class="text-xs font-bold uppercase tracking-widest text-[#0BA652] bg-brand-100 px-3 py-1 rounded-full"></span>
+          <h2 id="prod-title" data-cms="products_title" class="text-3xl font-extrabold text-brand-900 mt-3"></h2>
+          <p id="prod-sub" data-cms="products_subtitle" class="text-gray-600 text-base mt-1"></p>
+        </div>
+
+        <!-- Primary Products & Services Cards (Populated by Admin Portal) -->
+        <div id="products-services-grid" data-cms="products_services_list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <!-- TECHNICAL SERVICES & FARM EXTENSION -->
+        <div id="technical-services-section" class="mt-12 bg-white rounded-3xl p-8 border border-brand-100 shadow-sm">
+          <div class="text-center max-w-2xl mx-auto mb-8">
+            <span id="tech-badge" data-cms="tech_services_badge" class="text-xs font-bold uppercase tracking-widest text-[#0BA652] bg-brand-100 px-3 py-1 rounded-full"></span>
+            <h3 id="tech-title" data-cms="tech_services_title" class="text-2xl font-extrabold text-brand-900 mt-2"></h3>
+            <p id="tech-sub" data-cms="tech_services_subtitle" class="text-gray-600 text-sm mt-1"></p>
+          </div>
+
+          <!-- Technical Services Grid (Populated by Admin Portal) -->
+          <div id="technical-services-grid" data-cms="tech_services_list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PAGE 4: GALLERY & PROJECTS -->
+    <div id="page-gallery" class="page-content hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="text-center max-w-3xl mx-auto mb-10">
+          <span id="gal-badge" data-cms="gallery_badge" class="text-xs font-bold uppercase tracking-widest text-[#0BA652] bg-brand-100 px-3 py-1 rounded-full"></span>
+          <h2 id="gal-title" data-cms="gallery_title" class="text-3xl font-extrabold text-brand-900 mt-3"></h2>
+          <p id="gal-sub" data-cms="gallery_subtitle" class="text-gray-600 text-base mt-1"></p>
+        </div>
+
+        <!-- Dynamic Gallery Grid (Populated by Admin Portal) -->
+        <div id="gallery-projects-grid" data-cms="gallery_items" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </div>
+
+    <!-- ================= PAGE 5: YOUTH HUB ================= -->
+    <div id="page-youth" class="page-content hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
+        
+        <!-- YOUTH HERO BANNER -->
+        <div id="youth-hero-banner" class="rounded-3xl text-white p-8 sm:p-12 shadow-xl flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden" 
+             style="background: linear-gradient(135deg, #0BA652 0%, #064e27 60%, #032b15 100%);">
+          
+          <div class="absolute -top-24 -right-24 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+          
+          <div class="space-y-4 max-w-2xl relative z-10">
+            <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md text-white font-bold text-xs uppercase px-3.5 py-1.5 rounded-full border border-white/20 shadow-xs">
+              <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+              <span id="youth-badge" data-cms="youth_badge"></span>
+            </div>
+
+            <h2 id="youth-title" data-cms="youth_title" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight"></h2>
+
+            <p id="youth-desc" data-cms="youth_description" class="text-emerald-100 text-sm sm:text-base leading-relaxed"></p>
+          </div>
+
+          <div class="bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/20 text-center shrink-0 w-full md:w-auto relative z-10 shadow-lg">
+            <div id="youth-stat-val" data-cms="youth_stat_value" class="text-4xl sm:text-5xl font-black text-amber-300 tracking-tight">--</div>
+            <div id="youth-stat" data-cms="youth_stat_label" class="text-xs font-bold uppercase mt-1 tracking-wider text-emerald-100"></div>
+          </div>
+        </div>
+
+        <!-- GET INVOLVED: ENGAGEMENT ACTIVITIES -->
+        <div id="youth-activities-section" class="bg-white p-8 sm:p-10 rounded-3xl border border-brand-100 shadow-sm space-y-8">
+          <div class="text-center max-w-2xl mx-auto">
+            <span id="youth-act-badge" data-cms="youth_activities_badge" class="text-xs font-bold uppercase tracking-widest text-[#0BA652] bg-brand-50 px-3 py-1 rounded-full border border-brand-100"></span>
+            <h3 id="youth-act-title" data-cms="youth_activities_title" class="text-2xl sm:text-3xl font-extrabold text-brand-900 mt-2"></h3>
+            <p id="youth-act-sub" data-cms="youth_activities_subtitle" class="text-gray-600 text-sm sm:text-base mt-1"></p>
+          </div>
+
+          <!-- Youth Activities Grid (Populated by Admin Portal) -->
+          <div id="youth-activities-grid" data-cms="youth_activities_list" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+        </div>
+
+        <!-- KNOWLEDGE HUB & FUN TRIVIAS INFO GRID -->
+        <div id="youth-knowledge-grid" data-cms="youth_knowledge_blocks" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div>
+
+        <!-- YOUTH TRIVIA CHALLENGE -->
+        <div id="youth-trivia-section" class="bg-white rounded-3xl p-6 sm:p-8 border border-brand-200 shadow-sm space-y-6">
+          <div class="flex items-center justify-between flex-wrap gap-4 border-b border-brand-100 pb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-brand-100 text-[#0BA652] flex items-center justify-center font-bold">
+                <i data-lucide="award" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h3 id="quiz-header" data-cms="youth_quiz_title" class="text-xl font-extrabold text-brand-900"></h3>
+                <p id="quiz-sub" data-cms="youth_quiz_subtitle" class="text-xs text-gray-500"></p>
+              </div>
+            </div>
+
+            <div class="bg-brand-50 px-4 py-2 rounded-full border border-brand-100 text-xs font-bold text-brand-900">
+              Current Score: <span id="trivia-score-val" class="text-[#0BA652]">0 / 0</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Trivia Questions Container (Populated by Admin Portal) -->
+          <div id="youth-trivia-questions" data-cms="youth_trivia_questions" class="space-y-4"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PAGE 6: CONTACT US -->
+    <div id="page-contact" class="page-content hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 mb-12">
+          
+          <div class="md:col-span-5 space-y-6">
+            <div>
+              <span id="cnt-badge" data-cms="contact_badge" class="text-xs font-bold uppercase tracking-widest text-[#0BA652] bg-brand-100 px-3 py-1 rounded-full"></span>
+              <h2 id="cnt-title" data-cms="contact_title" class="text-3xl font-extrabold text-brand-900 mt-3"></h2>
+              <p id="cnt-desc" data-cms="contact_subtitle" class="text-gray-600 text-sm mt-2"></p>
+            </div>
+
+            <!-- Dynamic Contact Channels Container (Populated by Admin Portal) -->
+            <div id="contact-info-cards" data-cms="contact_channels" class="space-y-4"></div>
+          </div>
+
+          <div class="md:col-span-7 bg-white p-8 rounded-3xl border border-brand-200 shadow-sm">
+            <h3 class="text-xl font-bold text-brand-900 mb-4" id="cnt-form-title">Send Us a Message</h3>
+            <form id="contact-form" onsubmit="handleContactSubmit(event)" class="space-y-4">
+              <div>
+                <label for="contact-name" class="block text-xs font-bold text-brand-900 uppercase mb-1" id="lbl-name">Full Name</label>
+                <input type="text" id="contact-name" name="full_name" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#0BA652] text-sm">
+              </div>
+              <div>
+                <label for="contact-email" class="block text-xs font-bold text-brand-900 uppercase mb-1" id="lbl-email">Email Address / Contact No.</label>
+                <input type="text" id="contact-email" name="contact_info" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#0BA652] text-sm">
+              </div>
+              <div>
+                <label for="contact-message" class="block text-xs font-bold text-brand-900 uppercase mb-1" id="lbl-msg">Message</label>
+                <textarea id="contact-message" name="message" rows="4" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#0BA652] text-sm"></textarea>
+              </div>
+              <button type="submit" id="btn-submit-msg" class="w-full cta-emboss-primary text-white font-bold py-3.5 rounded-full">
+                Send Message
+              </button>
+            </form>
+            <div id="contact-alert" class="hidden mt-4 p-4 rounded-xl bg-green-100 text-green-800 text-sm font-semibold text-center"></div>
+          </div>
+
+        </div>
+
+        <!-- Embedded Interactive Map Section (CONTACT PAGE) -->
+        <div id="contact-map-section" class="bg-white rounded-3xl p-6 sm:p-8 border border-brand-200 shadow-sm space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span id="contact-map-badge" data-cms="contact_map_badge" class="text-xs font-extrabold uppercase tracking-widest text-[#0BA652] bg-brand-100 px-3 py-1 rounded-full"></span>
+              <h3 id="contact-map-title" data-cms="contact_map_title" class="text-2xl font-extrabold text-brand-900 mt-2"></h3>
+              <p id="contact-map-sub" data-cms="contact_map_subtitle" class="text-xs sm:text-sm text-gray-600 mt-0.5"></p>
+            </div>
+            <div id="contact-map-cta" data-cms="contact_map_cta"></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div id="contact-map-embed" data-cms="contact_map_embed" class="lg:col-span-8 rounded-2xl overflow-hidden border-2 border-brand-100 h-[380px] shadow-sm bg-brand-50 flex items-center justify-center text-gray-400 text-xs">
+              <span>Map Embed Container</span>
+            </div>
+
+            <div id="contact-location-summary" data-cms="contact_location_summary" class="lg:col-span-4 space-y-3 bg-brand-50 p-6 rounded-2xl border border-brand-100"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PAGE 7: COOP STORE -->
+    <div id="page-store" class="page-content hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Top Header & Actions -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span id="store-badge" data-cms="store_badge" class="text-xs font-bold uppercase tracking-widest text-[#0BA652] bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full"></span>
+              <span id="store-updated-label" data-cms="store_updated_label" class="text-xs font-medium text-gray-500"></span>
+            </div>
+            <h2 id="store-title" data-cms="store_title" class="text-3xl font-extrabold text-gray-900">Coop Store</h2>
+            <p id="store-subtitle" data-cms="store_subtitle" class="text-xs sm:text-sm text-gray-500 mt-1"></p>
+          </div>
+
+          <!-- Action Buttons & Cart Trigger -->
+          <div class="flex items-center gap-3">
+            <div id="store-credit-box" class="hidden sm:flex flex-col text-right pr-2 border-r border-gray-200">
+              <span class="text-[11px] text-gray-500 font-semibold">Available Credit Line</span>
+              <span id="store-credit-line" class="text-base font-extrabold text-[#0BA652]">Sign in to view</span>
+            </div>
+            
+            <button onclick="openCartModal()" class="relative cta-emboss-primary text-white font-bold px-5 py-2.5 rounded-full flex items-center gap-2.5">
+              <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+              <span id="btn-cart-text" class="text-sm">View Cart</span>
+              <span id="store-cart-count" class="bg-white text-[#0BA652] text-xs px-2 py-0.5 rounded-full font-black min-w-[20px] text-center shadow-inner">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Store Announcement Banner Slot -->
+        <div id="store-announcement-banner" data-cms="store_announcement" class="bg-gradient-to-r from-emerald-900 to-teal-800 rounded-2xl p-4 sm:p-5 text-white mb-8 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="p-3 bg-white/10 backdrop-blur-md rounded-xl flex-shrink-0">
+              <i data-lucide="badge-percent" class="w-6 h-6 text-emerald-300"></i>
+            </div>
+            <div>
+              <h4 id="store-banner-title" data-cms="store_banner_title" class="font-bold text-base"></h4>
+              <p id="store-banner-desc" data-cms="store_banner_desc" class="text-xs text-emerald-100 mt-0.5"></p>
+            </div>
+          </div>
+          <div id="store-banner-tag" data-cms="store_banner_tag" class="flex items-center gap-2 self-end md:self-auto flex-shrink-0"></div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-8 bg-white p-3.5 rounded-2xl border border-gray-100 shadow-sm">
+          
+          <!-- Search Input -->
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="store-search-input" onkeyup="filterStoreItems()" placeholder="Search store items..." class="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0BA652]/30 focus:border-[#0BA652] transition">
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div id="store-category-filters" data-cms="store_categories" class="flex items-center gap-1.5 overflow-x-auto pb-2 lg:pb-0 text-xs font-semibold">
+            <button onclick="filterStoreCategory('ALL', this)" class="store-filter-btn active bg-[#0BA652] text-white px-3.5 py-2 rounded-xl whitespace-nowrap transition">All Items</button>
+          </div>
+        </div>
+
+        <!-- MAIN PRODUCT GRID -->
+        <div id="store-status-banner" class="hidden mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm font-medium"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="coop-store-grid" data-cms="store_products">
+          <div class="col-span-full text-center py-12 bg-white rounded-3xl border border-brand-100">
+            <i data-lucide="store" class="w-10 h-10 text-brand-300 mx-auto mb-2"></i>
+            <p class="text-brand-900 font-bold text-base">No Store Products Loaded</p>
+            <p class="text-gray-500 text-xs mt-1">Connect your backend database to display live products from the Admin Portal.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PAGE 8: MEMBER PORTAL & REGISTRATION -->
+    <div id="page-portal" class="page-content hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        
+        <!-- Auth View Container (Logged Out) -->
+        <div id="portal-auth-view" class="max-w-2xl mx-auto bg-white p-6 sm:p-8 rounded-3xl border border-brand-200 shadow-xl">
+          
+          <!-- Top Sub-Navigation Tabs: Login vs Register options -->
+          <div class="flex items-center justify-center bg-brand-50 p-1.5 rounded-2xl mb-6 border border-brand-100">
+            <button onclick="showPortalSubTab('login')" id="subtab-btn-login" class="flex-1 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition bg-[#0BA652] text-white shadow-xs">
+              <span id="tab-title-login">Member Sign In</span>
+            </button>
+            <button onclick="showPortalSubTab('register')" id="subtab-btn-register" class="flex-1 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition text-gray-600 hover:text-brand-900">
+              <span id="tab-title-register">Register &amp; Setup</span>
+            </button>
+          </div>
+
+          <!-- ================= 1. LOGIN FORM ================= -->
+          <div id="portal-login-section">
+            <div class="text-center mb-6">
+              <div class="w-16 h-16 bg-brand-100 text-[#0BA652] rounded-full flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="lock" class="w-8 h-8"></i>
+              </div>
+              <h2 class="text-2xl font-extrabold text-brand-900" id="login-title">Member Login</h2>
+              <p class="text-xs text-gray-500 mt-1" id="login-sub">Access your member account, logs &amp; services.</p>
+            </div>
+
+            <form id="member-login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+              <div>
+                <label for="input-member-id" class="block text-xs font-bold text-brand-900 uppercase mb-1" id="lbl-memberid">Member ID / Email</label>
+                <input type="text" id="input-member-id" name="identifier" required autocomplete="username" placeholder="Enter Member ID or Email" class="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:border-[#0BA652] focus:outline-none">
+              </div>
+              <div>
+                <label for="input-member-password" class="block text-xs font-bold text-brand-900 uppercase mb-1" id="lbl-pass">Password</label>
+                <input type="password" id="input-member-password" name="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:border-[#0BA652] focus:outline-none">
+              </div>
+              <div id="login-status-alert" role="alert" class="hidden p-3.5 rounded-xl text-xs sm:text-sm font-semibold text-center"></div>
+              <button type="submit" id="btn-login-submit" class="w-full cta-emboss-primary text-white font-bold py-3.5 rounded-full">
+                Sign In to Member Portal
+              </button>
+            </form>
+
+            <div class="text-center mt-6 pt-4 border-t border-gray-100 text-xs text-gray-500">
+              <span id="no-account-text">Don't have an online account yet?</span>
+              <button onclick="showPortalSubTab('register')" class="text-[#0BA652] font-bold hover:underline ml-1" id="link-goto-register">Register here</button>
+            </div>
+          </div>
+
+          <!-- ================= 2. REGISTER & ACCOUNT SETUP HUB ================= -->
+          <div id="portal-register-section" class="hidden">
+            <div class="text-center mb-6">
+              <div class="w-16 h-16 bg-brand-100 text-[#0BA652] rounded-full flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="user-plus" class="w-8 h-8"></i>
+              </div>
+              <h2 class="text-2xl font-extrabold text-brand-900" id="reg-hub-title">Cooperative Registration Hub</h2>
+              <p class="text-xs text-gray-500 mt-1" id="reg-hub-sub">Select your registration option below to proceed.</p>
+            </div>
+
+            <!-- Type Selector Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+              <button type="button" onclick="setRegMode('new')" id="btn-regmode-new" class="p-4 rounded-2xl border-2 border-[#0BA652] bg-brand-50 text-left transition flex items-start gap-3">
+                <input type="radio" id="radio-reg-new" name="regmode" checked class="mt-1 accent-[#0BA652]">
+                <div>
+                  <h4 class="font-bold text-brand-900 text-sm" id="regtype-new-title">New Member Application</h4>
+                  <p class="text-[11px] text-gray-600 mt-0.5" id="regtype-new-desc">Submit an application to join the cooperative.</p>
+                </div>
+              </button>
+
+              <button type="button" onclick="setRegMode('existing')" id="btn-regmode-existing" class="p-4 rounded-2xl border-2 border-gray-200 hover:border-[#0BA652] bg-white text-left transition flex items-start gap-3">
+                <input type="radio" id="radio-reg-existing" name="regmode" class="mt-1 accent-[#0BA652]">
+                <div>
+                  <h4 class="font-bold text-brand-900 text-sm" id="regtype-exist-title">Existing Member Activation</h4>
+                  <p class="text-[11px] text-gray-600 mt-0.5" id="regtype-exist-desc">Already a member, setting up online portal access.</p>
+                </div>
+              </button>
+            </div>
+
+            <!-- Form 2A: New Member Application Form -->
+            <form id="form-reg-new" onsubmit="handleNewMemberSubmit(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="reg-new-name" class="block text-xs font-bold text-brand-900 uppercase mb-1" id="lbl-fname">Full Name</label>
+                  <input type="text" id="reg-new-name" name="full_name" required placeholder="Full Name" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-[#0BA652] focus:outline-none">
+                </div>
+                <div>
+                  <label for="reg-new-phone" class="block text-xs font-bold text-brand-900 uppercase mb-1" id="lbl-phone">Mobile Phone No.</label>
+                  <input type="tel" id="reg-new-phone" name="mobile_number" required placeholder="Mobile Phone No." class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-[#0BA652] focus:outline-none">
+                </div>
+              </div>
+
+              <div>
+                <label for="reg-new-email" class="block text-xs font-bold text-brand-900 uppercase mb-1" id="lbl-email-reg">Email Address</label>
+                <input type="email" id="reg-new-email" name="email" placeholder="Email Address" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-[#0BA652] focus:outline-none">
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="reg-new-category" class="block text-xs font-bold text-brand-900 uppercase mb-1" id="lbl-farmtype">Membership Category</label>
+                  <select id="reg-new-category" name="membership_category" data-cms="membership_categories" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-[#0BA652] focus:outline-none bg-white">
+                    <option id="opt-cat1" value="Active Farmer Member">Active Farmer Member</option>
+                    <option id="opt-cat2" value="Youth Agri-Fellow">Youth Agri-Fellow</option>
+                    <option id="opt-cat3" value="Associate Member">Associate Member</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="reg-new-cattle" class="block text-xs font-bold text-brand-900 uppercase mb-1" id="lbl-cows">No. of Cattle owned</label>
+                  <input type="number" id="reg-new-cattle" name="cattle_count" min="0" placeholder="0" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-[#0BA652] focus:outline-none">
+                </div>
+              </div>
+
+              <button type="submit" id="btn-submit-newapp" class="w-full cta-emboss-primary text-white font-bold py-3.5 rounded-full mt-2">
+                Submit Membership Application
+              </button>
+            </form>
+
+            <!-- Form 2B: Existing Member Account Setup Form -->
+            <form id="form-reg-existing" onsubmit="handleAccountSetupSubmit(event)" class="space-y-4 hidden">
+              <div>
+                <label for="setup-member-id" class="block text-xs font-bold text-brand-900 uppercase mb-1" id="lbl-exist-id">Cooperative Member ID</label>
+                <input type="text" id="setup-member-id" name="member_code" required placeholder="Member ID" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-[#0BA652] focus:outline-none">
+                <p class="text-[11px] text-gray-500 mt-1" id="lbl-exist-id-help">Enter your assigned Cooperative Member ID.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="setup-email" class="block text-xs font-bold text-brand-900 uppercase mb-1">Portal Email Address</label>
+                  <input type="email" id="setup-email" name="email" required placeholder="Email Address" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-[#0BA652] focus:outline-none">
+                </div>
+                <div>
+                  <label for="setup-mobile" class="block text-xs font-bold text-brand-900 uppercase mb-1" id="lbl-exist-mobile">Registered Contact No.</label>
+                  <input type="tel" id="setup-mobile" name="mobile_number" required placeholder="Mobile Number" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-[#0BA652] focus:outline-none">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="setup-password" class="block text-xs font-bold text-brand-900 uppercase mb-1" id="lbl-create-pass">Create Password</label>
+                  <input type="password" id="setup-password" name="password" minlength="8" required placeholder="Min. 8 characters" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-[#0BA652] focus:outline-none">
+                </div>
+                <div>
+                  <label for="setup-confirm-password" class="block text-xs font-bold text-brand-900 uppercase mb-1" id="lbl-confirm-pass">Confirm Password</label>
+                  <input type="password" id="setup-confirm-password" name="confirm_password" minlength="8" required placeholder="Re-enter password" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:border-[#0BA652] focus:outline-none">
+                </div>
+              </div>
+
+              <button type="submit" id="btn-submit-existsetup" class="w-full cta-emboss-primary text-white font-bold py-3.5 rounded-full mt-2">
+                Activate Online Portal Account
+              </button>
+            </form>
+
+            <div id="reg-status-alert" role="status" class="hidden mt-4 p-4 rounded-xl bg-green-100 text-green-800 text-sm font-semibold text-center"></div>
+
+            <div class="text-center mt-6 pt-4 border-t border-gray-100 text-xs text-gray-500">
+              <span id="already-account-text">Already have an active online account?</span>
+              <button onclick="showPortalSubTab('login')" class="text-[#0BA652] font-bold hover:underline ml-1" id="link-goto-login">Sign in here</button>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Dashboard View (Logged In) -->
+        <div id="portal-dashboard-view" class="hidden space-y-8">
+          
+          <!-- User Banner -->
+          <div class="bg-[#0BA652] rounded-3xl p-6 sm:p-8 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center font-bold text-2xl" id="dash-avatar">
+                --
+              </div>
+              <div>
+                <span class="text-xs text-brand-200 font-bold uppercase tracking-wider" id="dash-welcome">WELCOME BACK, MEMBER</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold" id="dash-user-name">Member Name</h2>
+                <p class="text-xs text-brand-200 mt-0.5" id="dash-id-label">ID: --</p>
+              </div>
+            </div>
+            <button onclick="logout()" class="bg-white/10 hover:bg-white/20 text-white font-semibold text-xs px-4 py-2 rounded-full border border-white/20 transition">
+              Sign Out
+            </button>
+          </div>
+
+          <!-- Financial Summary Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-3xl border border-brand-100 shadow-sm">
+              <span class="text-xs font-bold text-gray-500 uppercase" id="dash-cap-lbl">Capital Shares</span>
+              <div class="text-2xl font-extrabold text-brand-900 mt-2" id="dash-cap-val">₱0.00</div>
+              <div class="text-xs text-[#0BA652] font-semibold mt-1" id="dash-cap-note">Share Capital Balance</div>
+            </div>
+
+            <div class="bg-white p-6 rounded-3xl border border-brand-100 shadow-sm">
+              <span class="text-xs font-bold text-gray-500 uppercase" id="dash-sav-lbl">Voluntary Savings</span>
+              <div class="text-2xl font-extrabold text-brand-900 mt-2" id="dash-sav-val">₱0.00</div>
+              <div class="text-xs text-gray-500 mt-1">Savings Balance</div>
+            </div>
+
+            <div class="bg-white p-6 rounded-3xl border border-brand-100 shadow-sm">
+              <span class="text-xs font-bold text-gray-500 uppercase" id="dash-div-lbl">Estimated Dividend</span>
+              <div class="text-2xl font-extrabold text-[#0BA652] mt-2" id="dash-div-val">₱0.00</div>
+              <div class="text-xs text-gray-500 mt-1">Distribution Estimate</div>
+            </div>
+          </div>
+
+          <!-- MEMBER LOAN APPLICATION -->
+          <section class="bg-white rounded-3xl border border-brand-200 shadow-sm overflow-hidden">
+            <div class="p-6 sm:p-8 border-b border-brand-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-widest text-[#0BA652]">Member Financial Services</span>
+                <h3 class="text-2xl font-extrabold text-brand-900 mt-1">Loan Application</h3>
+                <p class="text-sm text-gray-500 mt-1">Apply for cooperative financing and track your request.</p>
+              </div>
+              <span class="inline-flex items-center gap-2 bg-brand-50 text-brand-800 border border-brand-100 px-3 py-2 rounded-full text-xs font-bold">
+                <i data-lucide="shield-check" class="w-4 h-4 text-[#0BA652]"></i> For active members
+              </span>
+            </div>
+
+            <div class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <form id="loan-application-form" onsubmit="submitLoanApplication(event)" class="lg:col-span-2 space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  
+                  <!-- Loan Type -->
+                  <div class="sm:col-span-2">
+                    <label for="loan-type" class="block text-sm font-bold text-brand-900 mb-2">Loan Type *</label>
+                    <select id="loan-type" data-cms="loan_types" required class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm focus:outline-none focus:border-[#0BA652]">
+                      <option value="">Select loan type</option>
+                    </select>
+                  </div>
+
+                  <!-- Specific Purpose -->
+                  <div class="sm:col-span-2">
+                    <label for="loan-purpose" class="block text-sm font-bold text-brand-900 mb-2">Specific Purpose *</label>
+                    <input id="loan-purpose" required maxlength="250" placeholder="Explain how the funds will be used" class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:outline-none focus:border-[#0BA652]">
+                  </div>
+
+                  <!-- Amount Requested -->
+                  <div>
+                    <label for="loan-amount" class="block text-sm font-bold text-brand-900 mb-2">Amount Requested (₱) *</label>
+                    <input id="loan-amount" type="number" min="1000" step="500" required placeholder="0.00" class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:outline-none focus:border-[#0BA652]">
+                  </div>
+
+                  <!-- Repayment Term & Unit -->
+                  <div>
+                    <label class="block text-sm font-bold text-brand-900 mb-2">Repayment Term *</label>
+                    <div class="flex gap-2">
+                      <input id="loan-term-val" type="number" min="1" max="60" required placeholder="Term" readonly class="w-1/2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm focus:outline-none">
+                      <select id="loan-term-unit" required disabled class="w-1/2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-sm focus:outline-none">
+                        <option value="months">Month(s)</option>
+                        <option value="years">Year(s)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Annual Interest Rate (%) -->
+                  <div>
+                    <label for="loan-rate-annual" class="block text-sm font-bold text-brand-900 mb-2">Annual Interest Rate (% / Annum)</label>
+                    <input id="loan-rate-annual" type="number" readonly placeholder="Fixed rate" class="w-full rounded-xl border border-gray-200 bg-gray-50 text-gray-500 px-4 py-3 text-sm focus:outline-none">
+                  </div>
+
+                  <!-- Monthly Interest Rate (%) -->
+                  <div>
+                    <label for="loan-rate-monthly" class="block text-sm font-bold text-brand-900 mb-2">Monthly Interest Rate (% / Month)</label>
+                    <input id="loan-rate-monthly" type="number" readonly placeholder="Fixed rate" class="w-full rounded-xl border border-gray-200 bg-gray-50 text-gray-500 px-4 py-3 text-sm focus:outline-none">
+                  </div>
+
+                  <!-- Preferred First Payment Date -->
+                  <div>
+                    <label for="loan-first-due" class="block text-sm font-bold text-brand-900 mb-2">Preferred First Payment Date *</label>
+                    <input id="loan-first-due" type="date" required class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:outline-none focus:border-[#0BA652]">
+                  </div>
+
+                  <!-- Estimated Final Due Date -->
+                  <div>
+                    <label for="loan-final-due" class="block text-sm font-bold text-brand-900 mb-2">Estimated Final Due Date</label>
+                    <input id="loan-final-due" type="date" readonly class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+                  </div>
+
+                  <!-- Payment Frequency -->
+                  <div>
+                    <label for="loan-payment-frequency" class="block text-sm font-bold text-brand-900 mb-2">Payment Frequency *</label>
+                    <select id="loan-payment-frequency" required class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm focus:outline-none focus:border-[#0BA652]">
+                      <option>Bi-monthly milk deduction (15th &amp; 30th)</option>
+                      <option>Monthly</option>
+                      <option>Weekly</option>
+                    </select>
+                  </div>
+
+                  <!-- Estimated Monthly Milk Production -->
+                  <div>
+                    <label for="loan-income" class="block text-sm font-bold text-brand-900 mb-2">Estimated Monthly Milk Production (L) *</label>
+                    <input id="loan-income" type="number" min="0" step="100" required placeholder="Enter estimated yield" class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:outline-none focus:border-[#0BA652]">
+                  </div>
+
+                  <!-- Preferred Contact Number -->
+                  <div class="sm:col-span-2">
+                    <label for="loan-contact" class="block text-sm font-bold text-brand-900 mb-2">Preferred Contact Number *</label>
+                    <input id="loan-contact" type="tel" required maxlength="30" placeholder="Contact Number" class="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:outline-none focus:border-[#0BA652]">
+                  </div>
+                </div>
+
+                <!-- Terms & Rules Notice (Populated by Admin Portal) -->
+                <div class="border border-amber-200 bg-amber-50 rounded-2xl p-4">
+                  <h4 class="font-extrabold text-amber-900 mb-2">Terms and conditions acknowledgement</h4>
+                  <ul id="loan-terms-list" data-cms="loan_terms_list" class="list-disc pl-5 space-y-1 text-xs leading-relaxed text-amber-900"></ul>
+                  <label class="flex items-start gap-3 mt-4 text-sm font-semibold text-amber-950">
+                    <input id="loan-terms-agree" type="checkbox" required class="mt-1 accent-green-600">
+                    <span>I confirm the information is accurate and acknowledge these application terms. *</span>
+                  </label>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                  <button type="submit" id="btn-submit-loan" class="flex-1 cta-emboss-primary text-white font-extrabold py-3.5 px-6 rounded-full">Submit Loan Application</button>
+                  <button type="button" id="loan-reset-btn" class="cta-emboss-light px-6 py-3.5 rounded-full text-gray-700 font-bold">Clear Form</button>
+                </div>
+                <div id="loan-submit-alert" role="status" class="hidden rounded-xl p-4 text-sm font-semibold"></div>
+              </form>
+
+              <!-- Planning Estimate Sidebar -->
+              <aside class="space-y-4">
+                <div class="bg-[#0b3d2c] text-white rounded-2xl p-5 space-y-4 shadow-sm">
+                  <div class="flex items-center gap-2 text-emerald-200 text-xs font-bold uppercase tracking-widest border-b border-emerald-800/80 pb-3">
+                    <i data-lucide="calculator" class="w-4 h-4"></i> Planning Estimate
+                  </div>
+                  
+                  <div>
+                    <p class="text-xs text-emerald-200">Principal Amount</p>
+                    <p id="loan-est-principal" class="text-xl font-black text-white mt-0.5">₱0.00</p>
+                  </div>
+
+                  <div>
+                    <p class="text-xs text-emerald-200">Applied Interest Rate (%)</p>
+                    <p id="loan-rate-type-lbl" class="text-sm font-bold text-emerald-300 mt-0.5">Select a loan type</p>
+                  </div>
+
+                  <div>
+                    <p class="text-xs text-emerald-200">Calculated Interest Amount</p>
+                    <p id="loan-est-interest" class="text-lg font-bold text-amber-300 mt-0.5">₱0.00</p>
+                  </div>
+
+                  <div class="pt-2 border-t border-emerald-800/80">
+                    <p class="text-xs text-emerald-200">Total Repayment Amount</p>
+                    <p id="loan-est-total" class="text-2xl font-extrabold text-white mt-1">₱0.00</p>
+                  </div>
+
+                  <div id="loan-monthly-box" class="pt-2 border-t border-emerald-800/80 hidden">
+                    <p class="text-xs text-emerald-200">Estimated Monthly Installment</p>
+                    <p id="loan-est-monthly" class="text-xl font-extrabold text-emerald-300 mt-1">₱0.00</p>
+                  </div>
+                </div>
+              </aside>
+            </div>
+
+            <div class="px-6 sm:px-8 pb-8">
+              <h4 class="font-extrabold text-brand-900 mb-3">My Loan Applications</h4>
+              <div id="loan-applications-list" class="space-y-3">
+                <p class="text-sm text-gray-500">No loan records available.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Milk Deliveries Table -->
+          <div class="bg-white rounded-3xl p-6 border border-brand-200 shadow-sm">
+            <h3 class="font-bold text-xl text-brand-900 mb-4" id="dash-table-title">Recent Daily Milk Deliveries Log</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead>
+                  <tr class="border-b border-gray-100 text-xs font-bold text-gray-400 uppercase">
+                    <th class="py-3 px-4">Date</th>
+                    <th class="py-3 px-4">Volume (Liters)</th>
+                    <th class="py-3 px-4">Rate / Liter</th>
+                    <th class="py-3 px-4">Total Value</th>
+                    <th class="py-3 px-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 font-medium text-gray-700" id="milk-log-rows">
+                  <tr>
+                    <td colspan="5" class="py-6 px-4 text-center text-xs text-gray-500">No milk delivery logs recorded yet.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ================= CART MODAL ================= -->
+  <div id="cart-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+        <h3 class="text-lg font-bold text-brand-900" id="modal-cart-title">Your Coop Shopping Cart</h3>
+        <button onclick="closeCartModal()" class="text-gray-400 hover:text-gray-600 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="cart-items-container" class="max-h-60 overflow-y-auto space-y-3 custom-scrollbar pr-1"></div>
+
+      <div class="space-y-3 pt-2 border-t border-gray-100">
+        <div>
+          <label for="checkout-member-id" class="block text-[11px] font-bold text-brand-900 uppercase mb-1">Member ID / Contact Number *</label>
+          <input type="text" id="checkout-member-id" placeholder="Member ID or Contact Number" class="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-xs focus:border-[#0BA652] focus:outline-none">
+        </div>
+        <div>
+          <label for="checkout-payment-method" class="block text-[11px] font-bold text-brand-900 uppercase mb-1">Payment Method</label>
+          <select id="checkout-payment-method" class="w-full px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs focus:border-[#0BA652] focus:outline-none">
+            <option value="milk_payout_deduction">Deduct from Next Milk Payout (15th / 30th)</option>
+            <option value="cash_on_pickup">Cash on Pickup at Coop Store</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="border-t border-gray-100 pt-3 flex justify-between items-center font-bold text-brand-900">
+        <span>Total Amount:</span>
+        <span id="cart-total-val" class="text-xl text-[#0BA652]">₱0.00</span>
+      </div>
+
+      <div id="checkout-status-alert" role="status" class="hidden p-3 rounded-xl text-xs font-semibold text-center"></div>
+
+      <button onclick="checkoutCart()" class="w-full cta-emboss-primary text-white font-bold py-3 rounded-full" id="btn-checkout">
+        Proceed to Checkout
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= NEWS ARTICLE READER MODAL ================= -->
+  <div id="article-reader-modal" onclick="if(event.target === this) closeArticleModal()" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-brand-100 my-auto max-h-[90vh] flex flex-col">
+      
+      <div class="relative h-56 sm:h-68 bg-brand-900 shrink-0">
+        <img id="modal-article-img" src="" alt="Article Cover" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
+        
+        <button type="button" onclick="closeArticleModal()" aria-label="Close article" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-brand-900 flex items-center justify-center shadow-md transition cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+
+        <div class="absolute bottom-4 left-6 right-6 text-white">
+          <span id="modal-article-badge" class="inline-block bg-[#0BA652] text-white text-[10px] font-extrabold uppercase px-3 py-1 rounded-full mb-2 shadow-xs"></span>
+          <h3 id="modal-article-title" class="text-xl sm:text-2xl font-extrabold leading-snug"></h3>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 bg-brand-50 border-b border-brand-100 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-600 shrink-0">
+        <div class="flex flex-wrap items-center gap-3 font-medium">
+          <span class="flex items-center gap-1.5 text-brand-900 font-bold">
+            <i data-lucide="user-check" class="w-4 h-4 text-[#0BA652]"></i>
+            <span id="modal-article-author"></span>
+          </span>
+          <span>•</span>
+          <span class="flex items-center gap-1.5">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#0BA652]"></i>
+            <span id="modal-article-date"></span>
+          </span>
+          <span>•</span>
+          <span class="flex items-center gap-1.5">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-[#0BA652]"></i>
+            <span id="modal-article-readtime"></span>
+          </span>
+        </div>
+        <span id="modal-article-status" class="bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full text-[11px]"></span>
+      </div>
+
+      <div id="modal-article-body" class="p-6 sm:p-8 overflow-y-auto custom-scrollbar space-y-4 text-sm sm:text-base text-gray-700 leading-relaxed"></div>
+
+      <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+        <span class="text-xs text-gray-500">Official Bulletin</span>
+        <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+          <button type="button" onclick="closeArticleModal()" class="cta-emboss-light px-5 py-2.5 rounded-full text-gray-700 font-bold text-xs cursor-pointer">
+            Close
+          </button>
+          <button type="button" id="modal-article-cta" onclick="closeArticleModal(); switchTab('portal');" class="cta-emboss-primary text-white font-bold text-xs px-5 py-2.5 rounded-full cursor-pointer">
+            Open Portal
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= AWARD IMAGE LIGHTBOX MODAL ================= -->
+  <div id="award-lightbox-modal" onclick="if(event.target === this) closeAwardLightbox()" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-brand-100 flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 bg-brand-50 border-b border-brand-100 flex items-center justify-between gap-4">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#0BA652]">Recognition &amp; Award</span>
+          <h4 id="award-lightbox-title" class="font-extrabold text-brand-900 text-sm sm:text-base leading-snug"></h4>
+          <p id="award-lightbox-issuer" class="text-xs text-gray-500"></p>
+        </div>
+        <button type="button" onclick="closeAwardLightbox()" aria-label="Close award viewer" class="w-9 h-9 rounded-full bg-white hover:bg-brand-100 text-brand-900 flex items-center justify-center shadow-xs transition shrink-0 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-4 sm:p-6 bg-gray-50 flex items-center justify-center overflow-auto flex-grow">
+        <img id="award-lightbox-img" src="" alt="Award Preview" class="max-h-[65vh] w-auto object-contain rounded-xl shadow-md border border-brand-100 bg-white">
+      </div>
+      <div class="px-6 py-3 bg-white border-t border-gray-100 flex items-center justify-between">
+        <button type="button" onclick="stepAwardLightbox(-1)" class="cta-emboss-pill px-4 py-2 rounded-full text-brand-900 font-bold text-xs flex items-center gap-1 cursor-pointer">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i> Previous
+        </button>
+        <span id="award-lightbox-counter" class="text-xs font-bold text-gray-500">0 / 0</span>
+        <button type="button" onclick="stepAwardLightbox(1)" class="cta-emboss-pill px-4 py-2 rounded-full text-brand-900 font-bold text-xs flex items-center gap-1 cursor-pointer">
+          Next <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-brand-900 text-white pt-12 pb-8 border-t border-brand-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-brand-800">
+        
+        <div class="space-y-3">
+          <div class="flex items-center gap-3">
+            <div id="footer-logo-container" data-cms="footer_logo" class="w-14 h-14 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-brand-200 font-bold text-xs shrink-0 overflow-hidden">
+              <i data-lucide="image" class="w-5 h-5"></i>
+            </div>
+            <span id="footer-brand-title" data-cms="footer_brand_title" class="font-extrabold text-[#e4f0e7] text-base leading-snug"></span>
+          </div>
+          <p id="footer-desc" data-cms="footer_description" class="text-xs text-brand-200 leading-relaxed"></p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-sm uppercase tracking-wider text-brand-300 mb-3" id="ft-nav">Quick Links</h4>
+          <ul id="footer-quick-links" data-cms="footer_quick_links" class="space-y-2 text-xs text-brand-100 font-medium">
+            <li><button onclick="switchTab('about')" class="hover:underline">About Us</button></li>
+            <li><button onclick="switchTab('products')" class="hover:underline">Products &amp; Services</button></li>
+            <li><button onclick="switchTab('youth')" class="hover:underline">Youth Hub</button></li>
+            <li><button onclick="switchTab('store')" class="hover:underline">Coop Store</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-sm uppercase tracking-wider text-brand-300 mb-3" id="ft-gov">Governance &amp; Partners</h4>
+          <ul id="footer-governance-links" data-cms="footer_governance_links" class="space-y-2 text-xs text-brand-100 font-medium"></ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-sm uppercase tracking-wider text-brand-300 mb-3" id="ft-contact">Headquarters</h4>
+          <div id="footer-contact-details" data-cms="footer_contact_details" class="text-xs text-brand-200 leading-relaxed"></div>
+        </div>
+
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-brand-300">
+        <p id="footer-copyright" data-cms="footer_copyright">&copy; 2026 Cooperative Portal. All Rights Reserved.</p>
+        <p id="footer-tagline" data-cms="footer_tagline" class="mt-2 sm:mt-0 font-semibold"></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= APPLICATION SHELL & CMS HYDRATION ENGINE ================= -->
+  <script>
+    // Backend Client Hook (Supabase initialization)
+    const SUPABASE_URL = 'https://heqhkpijrlmakpwodpos.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_bzx1aAMWCPT_q7h_yiERaw_XUriHWf1';
+    let sb = (window.supabase && SUPABASE_URL.startsWith('https://'))
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    async function loadPublishedCms() {
+      if (!sb) return;
+      try {
+        const { data, error } = await sb
+          .from('site_cms')
+          .select('payload')
+          .eq('id', 'main')
+          .maybeSingle();
+
+        if (error) throw error;
+        if (data && data.payload && typeof window.hydrateWebsiteContent === 'function') {
+          window.hydrateWebsiteContent(data.payload);
+        }
+      } catch (err) {
+        console.error('Error loading site_cms:', err);
+      }
+    }
+
+    // Global Application State
+    let currentLang = 'en';
+    let currentUser = null;
+    let cart = [];
+    let storeCatalog = [];
+    let currentNewsCategory = 'all';
+    let currentStoreCategory = 'ALL';
+    let triviaScore = 0;
+    const answeredQuestions = {};
+    let coopArticles = {};
+    let coopAwardsGallery = [];
+    let triviaQuestionsData = [];
+
+    function formatPHP(value) {
+      return new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(Number(value) || 0);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // 1. Navigation & Page Switching
+    function switchTab(pageId) {
+      document.querySelectorAll('.page-content').forEach(page => {
+        page.classList.add('hidden');
+      });
+
+      const target = document.getElementById('page-' + pageId);
+      if (target) {
+        target.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-[#0BA652]', 'border-[#0BA652]');
+        btn.classList.add('text-gray-600', 'border-transparent');
+      });
+      const activeNav = document.getElementById('nav-' + pageId);
+      if (activeNav) {
+        activeNav.classList.remove('text-gray-600', 'border-transparent');
+        activeNav.classList.add('text-[#0BA652]', 'border-[#0BA652]');
+      }
+
+      const mobileMenu = document.getElementById('mobile-menu');
+      if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+        mobileMenu.classList.add('hidden');
+      }
+
+      if (pageId === 'store' && storeCatalog.length === 0) {
+        loadStoreCatalog();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    // 2. CMS Content Hydration Bridge (Admin Portal -> Website Slots)
+    window.hydrateWebsiteContent = function(cmsData = {}) {
+      // Populate simple text/HTML [data-cms] slots
+      document.querySelectorAll('[data-cms]').forEach(el => {
+        const key = el.getAttribute('data-cms');
+        if (cmsData[key] !== undefined && cmsData[key] !== null) {
+          if (typeof cmsData[key] === 'string') {
+            el.innerHTML = cmsData[key];
+          }
+        }
+      });
+
+      if (cmsData.articles && typeof cmsData.articles === 'object') {
+        coopArticles = cmsData.articles;
+      }
+
+      if (Array.isArray(cmsData.awardsGallery)) {
+        coopAwardsGallery = cmsData.awardsGallery;
+      }
+
+      if (Array.isArray(cmsData.triviaQuestions)) {
+        triviaQuestionsData = cmsData.triviaQuestions;
+        renderTriviaQuestions();
+      }
+
+      if (Array.isArray(cmsData.storeProducts)) {
+        storeCatalog = cmsData.storeProducts;
+        renderStoreGrid(storeCatalog);
+      }
+
+      initHeroSlideshow();
+      if (window.lucide) lucide.createIcons();
+    };
+
+    // 3. Article Reader Modal
+    function openArticleModal(articleId) {
+      const article = coopArticles[articleId];
+      const modal = document.getElementById('article-reader-modal');
+      if (!article || !modal) return;
+
+      const imgEl = document.getElementById('modal-article-img');
+      imgEl.src = article.image || '';
+      imgEl.alt = article.title || 'Article Cover';
+
+      const badgeEl = document.getElementById('modal-article-badge');
+      badgeEl.innerText = article.category || '';
+      if (article.badgeClass) {
+        badgeEl.className = `inline-block text-[10px] font-extrabold uppercase px-3 py-1 rounded-full mb-2 shadow-xs ${article.badgeClass}`;
+      }
+
+      document.getElementById('modal-article-title').innerText = article.title || '';
+      document.getElementById('modal-article-author').innerText = article.author || '';
+      document.getElementById('modal-article-date').innerText = article.date || '';
+      document.getElementById('modal-article-readtime').innerText = article.readTime || '';
+      const statusEl = document.getElementById('modal-article-status');
+      if (statusEl) {
+        statusEl.innerText = article.statusText || '';
+      }
+      document.getElementById('modal-article-body').innerHTML = article.contentHtml || '';
+
+      const ctaBtn = document.getElementById('modal-article-cta');
+      if (ctaBtn && article.ctaLabel) {
+        ctaBtn.innerText = article.ctaLabel;
+        if (typeof article.ctaAction === 'function') {
+          ctaBtn.onclick = article.ctaAction;
+        }
+      }
+
+      modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeArticleModal() {
+      const modal = document.getElementById('article-reader-modal');
+      if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeArticleModal();
+    });
+
+    // 4. News Search & Category Filtering
+    function setNewsFilter(category) {
+      currentNewsCategory = category;
+      document.querySelectorAll('.news-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-[#0BA652]', 'text-white');
+        btn.classList.add('bg-white', 'text-gray-600', 'border', 'border-brand-200');
+      });
+      const activeBtn = document.getElementById('filter-btn-' + category);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-white', 'text-gray-600', 'border', 'border-brand-200');
+        activeBtn.classList.add('bg-[#0BA652]', 'text-white');
+      }
+      filterNews();
+    }
+
+    function filterNews() {
+      const query = (document.getElementById('news-search-input')?.value || '').toLowerCase();
+      const articles = document.querySelectorAll('.news-item');
+      let visibleCount = 0;
+
+      articles.forEach(article => {
+        const text = article.innerText.toLowerCase();
+        const cat = article.getAttribute('data-category');
+        const matchesCat = (currentNewsCategory === 'all' || cat === currentNewsCategory);
+        const matchesSearch = text.includes(query);
+
+        if (matchesCat && matchesSearch) {
+          article.classList.remove('hidden');
+          visibleCount++;
+        } else {
+          article.classList.add('hidden');
+        }
+      });
+
+      const noMsg = document.getElementById('no-news-msg');
+      if (noMsg) {
+        if (visibleCount === 0) {
+          noMsg.classList.remove('hidden');
+        } else {
+          noMsg.classList.add('hidden');
+        }
+      }
+    }
+
+    // 5. Youth Hub Trivia Quiz
+    function renderTriviaQuestions() {
+      const container = document.getElementById('youth-trivia-questions');
+      const scoreVal = document.getElementById('trivia-score-val');
+      if (!container) return;
+
+      triviaScore = 0;
+      Object.keys(answeredQuestions).forEach(k => delete answeredQuestions[k]);
+      if (scoreVal) scoreVal.innerText = `0 / ${triviaQuestionsData.length}`;
+
+      container.innerHTML = triviaQuestionsData.map((q, idx) => {
+        const qNum = idx + 1;
+        const optionsHtml = (q.options || []).map((opt, optIdx) => `
+          <button onclick="checkTriviaQuestion(${qNum}, ${optIdx}, this)" class="q${qNum}-opt text-left bg-white p-3.5 rounded-xl border border-brand-200 hover:border-[#0BA652] hover:bg-brand-50 transition text-xs sm:text-sm font-semibold text-gray-700 shadow-2xs">${escapeHtml(opt)}</button>
+        `).join('');
+
+        return `
+          <div class="bg-brand-50/50 p-6 rounded-2xl border border-brand-100 space-y-3">
+            <p class="font-bold text-brand-900 text-base">${escapeHtml(q.question)}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${optionsHtml}</div>
+            <div id="trivia-ans-${qNum}" class="hidden font-bold text-xs sm:text-sm p-3 rounded-xl"></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function checkTriviaQuestion(qNum, choiceIdx, btnEl) {
+      const ansBox = document.getElementById(`trivia-ans-${qNum}`);
+      const qData = triviaQuestionsData[qNum - 1];
+      if (!ansBox || !qData) return;
+
+      ansBox.classList.remove('hidden');
+      const isCorrect = (choiceIdx === qData.correctIndex);
+
+      if (!answeredQuestions[qNum] && isCorrect) {
+        triviaScore += 1;
+        answeredQuestions[qNum] = true;
+        document.getElementById('trivia-score-val').innerText = `${triviaScore} / ${triviaQuestionsData.length}`;
+      }
+
+      if (isCorrect) {
+        ansBox.className = "font-bold text-xs sm:text-sm p-3.5 rounded-xl bg-green-100 text-green-800 border border-green-200";
+        ansBox.innerText = qData.explanation || "Correct!";
+        btnEl.className = "text-left bg-green-500 text-white p-3.5 rounded-xl border border-green-600 transition text-xs sm:text-sm font-bold shadow-xs";
+      } else {
+        ansBox.className = "font-bold text-xs sm:text-sm p-3.5 rounded-xl bg-red-100 text-red-800 border border-red-200";
+        ansBox.innerText = "Incorrect choice. Please review the options and try again!";
+        btnEl.className = "text-left bg-red-100 text-red-800 p-3.5 rounded-xl border border-red-300 transition text-xs sm:text-sm font-semibold shadow-2xs";
+      }
+    }
+
+    // 6. Coop Store Dynamic Catalog & Shopping Cart
+    const categoryBadgeColors = {
+      'FARM FEED': 'bg-[#0BA652]',
+      'FARM EQUIPMENT': 'bg-teal-700',
+      'VET SUPPLIES': 'bg-blue-600',
+      'FARM INPUTS': 'bg-[#0BA652]',
+      'POWER EQUIPMENT': 'bg-indigo-600',
+      'BASIC GOODS': 'bg-amber-600',
+      'FARM APPAREL': 'bg-slate-700'
+    };
+
+    async function loadStoreCatalog() {
+      const grid = document.getElementById('coop-store-grid');
+      if (!grid) return;
+
+      if (storeCatalog.length > 0) {
+        renderStoreGrid(storeCatalog);
+        return;
+      }
+
+      if (!sb) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 bg-white rounded-3xl border border-brand-100">
+            <i data-lucide="store" class="w-10 h-10 text-brand-300 mx-auto mb-2"></i>
+            <p class="text-brand-900 font-bold text-base">Store Database Not Connected</p>
+            <p class="text-gray-500 text-xs mt-1">Connect your new Supabase instance to load store inventory.</p>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      try {
+        const { data, error } = await sb
+          .from('store_products')
+          .select('*')
+          .eq('is_active', true)
+          .order('category', { ascending: true })
+          .order('name', { ascending: true });
+
+        if (error) throw error;
+        storeCatalog = data || [];
+        renderStoreGrid(storeCatalog);
+      } catch (err) {
+        console.error('Error loading store catalog:', err);
+      }
+    }
+
+    function renderStoreGrid(items) {
+      const grid = document.getElementById('coop-store-grid');
+      if (!grid) return;
+
+      if (!items || items.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 bg-white rounded-3xl border border-brand-100">
+            <i data-lucide="store" class="w-10 h-10 text-brand-300 mx-auto mb-2"></i>
+            <p class="text-brand-900 font-bold text-base">No active products available yet</p>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      grid.innerHTML = items.map(item => {
+        const cat = (item.category || 'BASIC GOODS').toUpperCase();
+        const badgeBg = categoryBadgeColors[cat] || 'bg-[#0BA652]';
+        const price = Number(item.member_price ?? item.price ?? 0);
+        const stock = Number(item.stock_qty ?? 1);
+        const outOfStock = stock <= 0;
+        const safeName = escapeHtml(item.name);
+        const safeDesc = escapeHtml(item.description || '');
+        const imgUrl = escapeHtml(item.image_url || '');
+
+        return `
+          <div class="store-item-card bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between overflow-hidden" data-category="${escapeHtml(cat)}">
+            <div>
+              <div class="relative h-44 bg-brand-50 overflow-hidden flex items-center justify-center">
+                ${imgUrl ? `<img src="${imgUrl}" alt="${safeName}" class="w-full h-full object-cover">` : `<i data-lucide="package" class="w-10 h-10 text-brand-300"></i>`}
+                <span class="absolute top-3 left-3 ${badgeBg} text-white text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full">${escapeHtml(cat)}</span>
+              </div>
+              <div class="p-5">
+                <h4 class="font-bold text-brand-900 text-base leading-snug">${safeName}</h4>
+                <p class="text-xs text-gray-500 mt-1.5 line-clamp-2">${safeDesc}</p>
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-2 border-t border-gray-50 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-lg font-extrabold text-[#0BA652]">${formatPHP(price)}</div>
+                <div class="text-[11px] text-gray-400">${outOfStock ? 'Out of stock' : `Stock: ${stock}`}</div>
+              </div>
+              <button type="button" ${outOfStock ? 'disabled' : ''} onclick="addToCart('${escapeHtml(item.id)}', '${safeName}', ${price})" class="cta-emboss-primary text-white text-xs font-bold px-3.5 py-2 rounded-full disabled:opacity-50">
+                Add to Cart
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function filterStoreCategory(category, btnEl) {
+      currentStoreCategory = category;
+      document.querySelectorAll('.store-filter-btn').forEach(btn => {
+        btn.classList.remove('active', 'bg-[#0BA652]', 'text-white');
+        btn.classList.add('bg-gray-100', 'text-gray-700');
+      });
+      if (btnEl) {
+        btnEl.classList.remove('bg-gray-100', 'text-gray-700');
+        btnEl.classList.add('active', 'bg-[#0BA652]', 'text-white');
+      }
+      filterStoreItems();
+    }
+
+    function filterStoreItems() {
+      const query = (document.getElementById('store-search-input')?.value || '').toLowerCase();
+      const cards = document.querySelectorAll('.store-item-card');
+
+      cards.forEach(card => {
+        const text = card.innerText.toLowerCase();
+        const cat = card.getAttribute('data-category');
+        const matchesCat = (currentStoreCategory === 'ALL' || cat === currentStoreCategory);
+        const matchesSearch = text.includes(query);
+
+        if (matchesCat && matchesSearch) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    function addToCart(itemId, itemName, price) {
+      const existing = cart.find(item => item.id === itemId || item.name === itemName);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: itemId, name: itemName, price: Number(price) || 0, qty: 1 });
+      }
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
+      const cartBadge = document.getElementById('cart-badge');
+      const mobileBadge = document.getElementById('mobile-cart-badge');
+      const storeCount = document.getElementById('store-cart-count');
+
+      if (cartBadge) {
+        cartBadge.innerText = totalCount;
+        cartBadge.classList.toggle('hidden', totalCount === 0);
+      }
+      if (mobileBadge) mobileBadge.innerText = totalCount;
+      if (storeCount) storeCount.innerText = totalCount;
+
+      const container = document.getElementById('cart-items-container');
+      if (!container) return;
+
+      let totalPrice = 0;
+      if (cart.length === 0) {
+        container.innerHTML = `<p class="text-xs text-gray-500 text-center py-6">Your shopping cart is empty.</p>`;
+      } else {
+        container.innerHTML = cart.map((item, index) => {
+          const lineTotal = item.price * item.qty;
+          totalPrice += lineTotal;
+          return `
+            <div class="flex items-center justify-between bg-brand-50 p-3 rounded-xl border border-brand-100">
+              <div>
+                <div class="font-bold text-xs text-brand-900">${escapeHtml(item.name)}</div>
+                <div class="text-[11px] text-gray-500">${formatPHP(item.price)} x ${item.qty}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-xs text-[#0BA652]">${formatPHP(lineTotal)}</span>
+                <button onclick="removeFromCart(${index})" class="text-red-500 hover:text-red-700 p-1">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const totalVal = document.getElementById('cart-total-val');
+      if (totalVal) totalVal.innerText = formatPHP(totalPrice);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCartUI();
+    }
+
+    function openCartModal() {
+      const modal = document.getElementById('cart-modal');
+      if (modal) modal.classList.remove('hidden');
+      updateCartUI();
+    }
+
+    function closeCartModal() {
+      const modal = document.getElementById('cart-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function checkoutCart() {
+      const alertBox = document.getElementById('checkout-status-alert');
+      if (!alertBox) return;
+
+      if (!sb) {
+        alertBox.className = "p-3 rounded-xl text-xs font-semibold text-center bg-amber-100 text-amber-900";
+        alertBox.innerText = "Database backend not connected yet. Configure Supabase to enable checkout.";
+        alertBox.classList.remove('hidden');
+        return;
+      }
+
+      if (cart.length === 0) return;
+      const buyerIdentifier = document.getElementById('checkout-member-id')?.value.trim();
+      const paymentMethod = document.getElementById('checkout-payment-method')?.value || 'cash_on_pickup';
+      if (!buyerIdentifier) return;
+
+      const totalAmount = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const orderRef = 'ORD-' + new Date().getFullYear() + '-' + String(Date.now()).slice(-6);
+
+      try {
+        const { error } = await sb.from('store_orders').insert([{
+          order_reference: orderRef,
+          member_identifier: buyerIdentifier,
+          payment_method: paymentMethod,
+          items: cart,
+          total_amount: totalAmount,
+          status: 'Pending'
+        }]);
+        if (error) throw error;
+        cart = [];
+        updateCartUI();
+        alertBox.className = "p-3 rounded-xl text-xs font-semibold text-center bg-green-100 text-green-800";
+        alertBox.innerText = `Order submitted! Reference: ${orderRef}`;
+        alertBox.classList.remove('hidden');
+      } catch (err) {
+        alertBox.className = "p-3 rounded-xl text-xs font-semibold text-center bg-red-100 text-red-800";
+        alertBox.innerText = err.message || "Checkout failed.";
+        alertBox.classList.remove('hidden');
+      }
+    }
+
+    // 7. Member Portal Authentication & Forms
+    function showPortalSubTab(tab) {
+      const loginSec = document.getElementById('portal-login-section');
+      const regSec = document.getElementById('portal-register-section');
+      const btnLogin = document.getElementById('subtab-btn-login');
+      const btnReg = document.getElementById('subtab-btn-register');
+
+      if (tab === 'login') {
+        loginSec?.classList.remove('hidden');
+        regSec?.classList.add('hidden');
+        btnLogin?.classList.add('bg-[#0BA652]', 'text-white', 'shadow-xs');
+        btnLogin?.classList.remove('text-gray-600');
+        btnReg?.classList.remove('bg-[#0BA652]', 'text-white', 'shadow-xs');
+        btnReg?.classList.add('text-gray-600');
+      } else {
+        loginSec?.classList.add('hidden');
+        regSec?.classList.remove('hidden');
+        btnReg?.classList.add('bg-[#0BA652]', 'text-white', 'shadow-xs');
+        btnReg?.classList.remove('text-gray-600');
+        btnLogin?.classList.remove('bg-[#0BA652]', 'text-white', 'shadow-xs');
+        btnLogin?.classList.add('text-gray-600');
+      }
+    }
+
+    function setRegMode(mode) {
+      const formNew = document.getElementById('form-reg-new');
+      const formExist = document.getElementById('form-reg-existing');
+      const btnNew = document.getElementById('btn-regmode-new');
+      const btnExist = document.getElementById('btn-regmode-existing');
+      const radioNew = document.getElementById('radio-reg-new');
+      const radioExist = document.getElementById('radio-reg-existing');
+
+      if (mode === 'new') {
+        formNew?.classList.remove('hidden');
+        formExist?.classList.add('hidden');
+        btnNew?.classList.add('border-[#0BA652]', 'bg-brand-50');
+        btnNew?.classList.remove('border-gray-200', 'bg-white');
+        btnExist?.classList.remove('border-[#0BA652]', 'bg-brand-50');
+        btnExist?.classList.add('border-gray-200', 'bg-white');
+        if (radioNew) radioNew.checked = true;
+      } else {
+        formNew?.classList.add('hidden');
+        formExist?.classList.remove('hidden');
+        btnExist?.classList.add('border-[#0BA652]', 'bg-brand-50');
+        btnExist?.classList.remove('border-gray-200', 'bg-white');
+        btnNew?.classList.remove('border-[#0BA652]', 'bg-brand-50');
+        btnNew?.classList.add('border-gray-200', 'bg-white');
+        if (radioExist) radioExist.checked = true;
+      }
+    }
+
+    async function handleNewMemberSubmit(e) {
+      e.preventDefault();
+      const alertBox = document.getElementById('reg-status-alert');
+      if (!sb) {
+        alertBox.className = "mt-4 p-4 rounded-xl bg-amber-100 text-amber-900 text-sm font-semibold text-center";
+        alertBox.innerText = "Database backend not connected yet. Configure Supabase to submit applications.";
+        alertBox.classList.remove('hidden');
+        return;
+      }
+      const payload = {
+        full_name: document.getElementById('reg-new-name').value.trim(),
+        mobile_number: document.getElementById('reg-new-phone').value.trim(),
+        email: document.getElementById('reg-new-email').value.trim(),
+        membership_category: document.getElementById('reg-new-category').value,
+        cattle_count: Number(document.getElementById('reg-new-cattle').value || 0),
+        status: 'Pending'
+      };
+      try {
+        const { error } = await sb.from('membership_applications').insert([payload]);
+        if (error) throw error;
+        e.target.reset();
+        alertBox.className = "mt-4 p-4 rounded-xl bg-green-100 text-green-800 text-sm font-semibold text-center";
+        alertBox.innerText = "Membership application submitted successfully.";
+        alertBox.classList.remove('hidden');
+      } catch (err) {
+        alertBox.className = "mt-4 p-4 rounded-xl bg-red-100 text-red-800 text-sm font-semibold text-center";
+        alertBox.innerText = err.message || "Submission failed.";
+        alertBox.classList.remove('hidden');
+      }
+    }
+
+    async function handleAccountSetupSubmit(e) {
+      e.preventDefault();
+      const alertBox = document.getElementById('reg-status-alert');
+      if (!sb) {
+        alertBox.className = "mt-4 p-4 rounded-xl bg-amber-100 text-amber-900 text-sm font-semibold text-center";
+        alertBox.innerText = "Database backend not connected yet. Configure Supabase to activate accounts.";
+        alertBox.classList.remove('hidden');
+        return;
+      }
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const alertBox = document.getElementById('login-status-alert');
+      if (!sb) {
+        alertBox.className = "p-3.5 rounded-xl text-xs sm:text-sm font-semibold text-center bg-amber-100 text-amber-900";
+        alertBox.innerText = "Database backend not connected yet. Configure Supabase to sign in.";
+        alertBox.classList.remove('hidden');
+        return;
+      }
+    }
+
+    async function logout() {
+      if (sb) await sb.auth.signOut();
+      currentUser = null;
+      document.getElementById('portal-dashboard-view')?.classList.add('hidden');
+      document.getElementById('portal-auth-view')?.classList.remove('hidden');
+      const loginBtnText = document.getElementById('login-btn-text');
+      if (loginBtnText) loginBtnText.innerText = 'Login';
+    }
+
+    // 8. Loan Calculator & Submission
+    function loanMoney(value) {
+      return formatPHP(value);
+    }
+
+    function addMonthsToDate(dateString, months) {
+      if (!dateString) return '';
+      const date = new Date(dateString + 'T12:00:00');
+      const originalDay = date.getDate();
+      date.setMonth(date.getMonth() + months);
+      if (date.getDate() < originalDay) date.setDate(0);
+      return date.toISOString().slice(0, 10);
+    }
+
+    function updateLoanEstimate() {
+      const amountEl = document.getElementById('loan-amount');
+      const termValEl = document.getElementById('loan-term-val');
+      const termUnitEl = document.getElementById('loan-term-unit');
+      const rateAnnualEl = document.getElementById('loan-rate-annual');
+      const rateMonthlyEl = document.getElementById('loan-rate-monthly');
+      const firstDueEl = document.getElementById('loan-first-due');
+      const finalDueEl = document.getElementById('loan-final-due');
+
+      const principalLbl = document.getElementById('loan-est-principal');
+      const interestLbl = document.getElementById('loan-est-interest');
+      const totalLbl = document.getElementById('loan-est-total');
+      const monthlyBox = document.getElementById('loan-monthly-box');
+      const monthlyLbl = document.getElementById('loan-est-monthly');
+
+      const principal = Math.max(0, Number(amountEl?.value) || 0);
+      const termNum = Math.max(1, Number(termValEl?.value || 1));
+      const totalMonths = (termUnitEl?.value === 'years') ? termNum * 12 : termNum;
+      const monthlyRate = Number(rateMonthlyEl?.value || 0);
+      const annualRate = Number(rateAnnualEl?.value || 0);
+
+      const interest = annualRate > 0
+        ? principal * (annualRate / 100) * (totalMonths / 12)
+        : principal * (monthlyRate / 100) * totalMonths;
+      const total = principal + interest;
+
+      if (principalLbl) principalLbl.innerText = loanMoney(principal);
+      if (interestLbl) interestLbl.innerText = loanMoney(interest);
+      if (totalLbl) totalLbl.innerText = loanMoney(total);
+
+      if (monthlyBox && monthlyLbl) {
+        if (principal > 0 && totalMonths > 0) {
+          monthlyBox.classList.remove('hidden');
+          monthlyLbl.innerText = loanMoney(total / totalMonths);
+        } else {
+          monthlyBox.classList.add('hidden');
+        }
+      }
+
+      if (firstDueEl?.value && finalDueEl) {
+        finalDueEl.value = addMonthsToDate(firstDueEl.value, totalMonths);
+      }
+    }
+
+    async function submitLoanApplication(event) {
+      event.preventDefault();
+      const alertBox = document.getElementById('loan-submit-alert');
+      if (!sb) {
+        alertBox.className = "rounded-xl p-4 text-sm font-semibold bg-amber-100 text-amber-900";
+        alertBox.innerText = "Database backend not connected yet. Configure Supabase to submit loan applications.";
+        alertBox.classList.remove('hidden');
+        return;
+      }
+    }
+
+    async function handleContactSubmit(e) {
+      e.preventDefault();
+      const alertBox = document.getElementById('contact-alert');
+      if (!sb) {
+        alertBox.className = "mt-4 p-4 rounded-xl bg-amber-100 text-amber-900 text-sm font-semibold text-center";
+        alertBox.innerText = "Database backend not connected yet. Configure Supabase to send messages.";
+        alertBox.classList.remove('hidden');
+        return;
+      }
+      const payload = {
+        full_name: document.getElementById('contact-name').value.trim(),
+        contact_info: document.getElementById('contact-email').value.trim(),
+        message: document.getElementById('contact-message').value.trim()
+      };
+      try {
+        const { error } = await sb.from('contact_inquiries').insert([payload]);
+        if (error) throw error;
+        e.target.reset();
+        alertBox.className = "mt-4 p-4 rounded-xl bg-green-100 text-green-800 text-sm font-semibold text-center";
+        alertBox.innerText = "Message sent successfully.";
+        alertBox.classList.remove('hidden');
+      } catch (err) {
+        alertBox.className = "mt-4 p-4 rounded-xl bg-red-100 text-red-800 text-sm font-semibold text-center";
+        alertBox.innerText = err.message || "Failed to send message.";
+        alertBox.classList.remove('hidden');
+      }
+    }
+
+    // 9. Multi-Language Switcher Hook (Extensible via Admin Portal)
+    const dictionary = {
+      en: {
+        filipinoBtn: "Filipino",
+        memberLogin: "Login",
+        navHome: "Home",
+        navAbout: "About Us",
+        navProducts: "Products & Services",
+        navGallery: "Gallery",
+        navYouth: "Youth Hub",
+        navContact: "Contact",
+        navStore: "Coop Store"
+      },
+      tl: {
+        filipinoBtn: "English",
+        memberLogin: "Mag-login",
+        navHome: "Tahanan",
+        navAbout: "Tungkol sa Amin",
+        navProducts: "Mga Produkto at Serbisyo",
+        navGallery: "Galeriya",
+        navYouth: "Hub ng Kabataan",
+        navContact: "Makipag-ugnayan",
+        navStore: "Tindahan ng Koop"
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'tl' : 'en';
+      const dict = dictionary[currentLang] || {};
+      const updateText = (id, key) => {
+        const el = document.getElementById(id);
+        if (el && dict[key]) el.innerText = dict[key];
+      };
+      updateText('lang-btn-text', 'filipinoBtn');
+      if (!currentUser) updateText('login-btn-text', 'memberLogin');
+      updateText('nav-home', 'navHome');
+      updateText('nav-about', 'navAbout');
+      updateText('nav-products', 'navProducts');
+      updateText('nav-gallery', 'navGallery');
+      updateText('nav-youth', 'navYouth');
+      updateText('nav-contact', 'navContact');
+    }
+
+    // 10. Hero Multi-Image Transition Slideshow
+    let heroSlideshowTimer = null;
+    function initHeroSlideshow() {
+      const carousel = document.getElementById('hero-carousel');
+      if (!carousel) return;
+
+      const slides = Array.from(carousel.querySelectorAll('.hero-slide'));
+      const dotsWrap = document.getElementById('hero-carousel-dots');
+      const prevBtn = document.getElementById('hero-prev-btn');
+      const nextBtn = document.getElementById('hero-next-btn');
+
+      if (dotsWrap) dotsWrap.innerHTML = '';
+      if (slides.length <= 1) return;
+
+      let activeIndex = 0;
+      const intervalDuration = 4500;
+
+      slides.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.setAttribute('aria-label', `Slide ${idx + 1}`);
+        dot.className = idx === 0
+          ? 'h-2 w-5 rounded-full bg-white transition-all duration-300 cursor-pointer'
+          : 'h-2 w-2 rounded-full bg-white/50 hover:bg-white/80 transition-all duration-300 cursor-pointer';
+        dot.addEventListener('click', () => {
+          showSlide(idx);
+          resetTimer();
+        });
+        dotsWrap.appendChild(dot);
+      });
+
+      const dots = Array.from(dotsWrap.children);
+
+      function showSlide(nextIdx) {
+        slides[activeIndex].classList.remove('active');
+        dots[activeIndex].className = 'h-2 w-2 rounded-full bg-white/50 hover:bg-white/80 transition-all duration-300 cursor-pointer';
+
+        activeIndex = (nextIdx + slides.length) % slides.length;
+
+        slides[activeIndex].classList.add('active');
+        dots[activeIndex].className = 'h-2 w-5 rounded-full bg-white transition-all duration-300 cursor-pointer';
+      }
+
+      function startTimer() {
+        stopTimer();
+        heroSlideshowTimer = setInterval(() => showSlide(activeIndex + 1), intervalDuration);
+      }
+
+      function stopTimer() {
+        if (heroSlideshowTimer) {
+          clearInterval(heroSlideshowTimer);
+          heroSlideshowTimer = null;
+        }
+      }
+
+      function resetTimer() {
+        stopTimer();
+        startTimer();
+      }
+
+      if (prevBtn) prevBtn.onclick = () => { showSlide(activeIndex - 1); resetTimer(); };
+      if (nextBtn) nextBtn.onclick = () => { showSlide(activeIndex + 1); resetTimer(); };
+
+      carousel.onmouseenter = stopTimer;
+      carousel.onmouseleave = startTimer;
+      startTimer();
+    }
+
+    // 11. Awards Moving Banner Strip & Lightbox Viewer
+    let currentAwardIdx = 0;
+
+    function toggleAwardsMarquee() {
+      const track = document.getElementById('awards-marquee-track');
+      const label = document.getElementById('awards-marquee-label');
+      const icon = document.getElementById('awards-marquee-icon');
+      if (!track) return;
+      const isPaused = track.classList.toggle('paused');
+      if (label) label.innerText = isPaused ? 'Resume Strip' : 'Pause Strip';
+      if (icon) {
+        icon.setAttribute('data-lucide', isPaused ? 'play' : 'pause');
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function openAwardLightbox(idx) {
+      if (!coopAwardsGallery.length) return;
+      currentAwardIdx = (idx + coopAwardsGallery.length) % coopAwardsGallery.length;
+      const item = coopAwardsGallery[currentAwardIdx];
+      const modal = document.getElementById('award-lightbox-modal');
+      if (!item || !modal) return;
+      document.getElementById('award-lightbox-title').innerText = item.title || '';
+      document.getElementById('award-lightbox-issuer').innerText = item.issuer || '';
+      document.getElementById('award-lightbox-img').src = item.src || '';
+      document.getElementById('award-lightbox-counter').innerText = `${currentAwardIdx + 1} / ${coopAwardsGallery.length}`;
+      modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function stepAwardLightbox(delta) {
+      openAwardLightbox(currentAwardIdx + delta);
+    }
+
+    function closeAwardLightbox() {
+      const modal = document.getElementById('award-lightbox-modal');
+      if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    document.addEventListener('keydown', function(e) {
+      const modal = document.getElementById('award-lightbox-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        if (e.key === 'Escape') closeAwardLightbox();
+        if (e.key === 'ArrowRight') stepAwardLightbox(1);
+        if (e.key === 'ArrowLeft') stepAwardLightbox(-1);
+      }
+    });
+
+    // Initialization on Page Load
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.lucide) lucide.createIcons();
+
+      const firstDueInput = document.getElementById('loan-first-due');
+      if (firstDueInput) {
+        const minDate = new Date();
+        minDate.setMinutes(minDate.getMinutes() - minDate.getTimezoneOffset());
+        firstDueInput.min = minDate.toISOString().slice(0, 10);
+        const suggested = new Date();
+        suggested.setMonth(suggested.getMonth() + 1);
+        suggested.setMinutes(suggested.getMinutes() - suggested.getTimezoneOffset());
+        firstDueInput.value = suggested.toISOString().slice(0, 10);
+      }
+
+      const typeEl = document.getElementById('loan-type');
+      const amountEl = document.getElementById('loan-amount');
+      const firstDueEl = document.getElementById('loan-first-due');
+      const resetBtn = document.getElementById('loan-reset-btn');
+
+      if (typeEl) typeEl.addEventListener('change', updateLoanEstimate);
+      if (amountEl) {
+        amountEl.addEventListener('input', updateLoanEstimate);
+        amountEl.addEventListener('keyup', updateLoanEstimate);
+      }
+      if (firstDueEl) firstDueEl.addEventListener('change', updateLoanEstimate);
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function() {
+          const form = document.getElementById('loan-application-form');
+          if (form) form.reset();
+          setTimeout(updateLoanEstimate, 50);
+        });
+      }
+
+      updateLoanEstimate();
+      updateCartUI();
+      initHeroSlideshow();
+      loadPublishedCms();
+    });
+  </script>
+</body>
+</html>
